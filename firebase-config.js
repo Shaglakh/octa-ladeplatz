@@ -1,10 +1,7 @@
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-// Werte aus Firebase-Konsole → Projekteinstellungen → Allgemein → Meine Apps → Web-App kopieren.
-// Diese Werte sind NICHT geheim – der Schutz läuft über die Firestore-Regeln und den Zugangscode.
+// Nur diese zwei Exporte – keine import-Zeilen, kein initializeApp() hier!
 export const firebaseConfig = {
   apiKey: "AIzaSyDulD58_7RxeBX16rkj3uWXxPeHthKSSDM",
-  authDomain: "octaevladeapp.firebaseapp.com.",
+  authDomain: "octaevladeapp.firebaseapp.com",
   projectId: "octaevladeapp",
   storageBucket: "octaevladeapp.firebasestorage.app",
   messagingSenderId: "680872054289",
@@ -13,6 +10,5 @@ export const firebaseConfig = {
 
 export const SITE = {
   title: "EV-Ladeplatz",
-  // Erscheint unter „Datenschutz“ – Name und Kontaktweg der verantwortlichen Person
-  contact: "Stefan Gallinn, erreichbar über die WhatsApp-Gruppe oder mailto:stefan.gallinn@octapharma.com"
+  contact: "Stefan Gallinn, erreichbar über die WhatsApp-Gruppe oder stefan.gallinn@octapharma.com"
 };

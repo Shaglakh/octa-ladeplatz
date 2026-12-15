@@ -1,2 +1,77 @@
-# octa-ladeplatz
-Zur Stellplatz bzw LadeStationverwaltung
+# EV-Ladeplatz
+
+Live-Belegung der 5 Ladesäulen (10 × Typ 2) am Firmenparkplatz, mit Warteliste und Tauschbörse.
+Private Initiative von Kolleg:innen, kein Angebot des Arbeitgebers.
+
+Technik: statische Seite auf GitHub Pages, Daten in Google Firebase (Firestore), Anmeldung anonym.
+Mitmachen geht nur mit dem Zugangscode aus der WhatsApp-Gruppe.
+
+---
+
+## Einrichtung (ca. 20 Minuten, alles im Browser)
+
+### 1. Firebase-Projekt anlegen
+1. <https://console.firebase.google.com> öffnen und mit einem Google-Konto anmelden.
+2. **Projekt erstellen** → Name z. B. `ev-ladeplatz` → Google Analytics **deaktivieren** → Erstellen.
+3. Der kostenlose **Spark-Tarif** reicht. Keine Kreditkarte nötig.
+
+### 2. Anonyme Anmeldung einschalten
+1. Links **Build → Authentication → Jetzt starten**.
+2. Reiter **Anmeldemethode** → **Anonym** → aktivieren → Speichern.
+
+### 3. Datenbank anlegen
+1. Links **Build → Firestore Database → Datenbank erstellen**.
+2. Standort: **eur3 (Europa)** oder **europe-west3 (Frankfurt)**. Achtung, der Standort ist später nicht mehr änderbar.
+3. **Im Produktionsmodus starten** → Erstellen.
+
+### 4. Regeln und Zugangscode eintragen
+1. In Firestore der Reiter **Regeln**.
+2. Den Inhalt von `firestore.rules` komplett hineinkopieren.
+3. `ZUGANGSCODE_HIER` durch euren Code ersetzen, z. B. `Typ2-Carport-47`.
+   **Den echten Code nur dort eintragen, nie ins GitHub-Repo.**
+4. **Veröffentlichen**.
+
+### 5. Web-App registrieren
+1. Zahnrad oben links → **Projekteinstellungen** → Reiter **Allgemein**.
+2. Unten bei „Meine Apps“ auf das **`</>`-Symbol (Web)** → Name `ev-ladeplatz` → Firebase Hosting **nicht** anhaken → App registrieren.
+3. Die angezeigten Werte (`apiKey`, `authDomain`, `projectId` …) in `firebase-config.js` übernehmen.
+4. Dort auch `contact` mit deinem Namen und Kontaktweg ausfüllen (für den Datenschutz-Hinweis).
+
+### 6. Auf GitHub veröffentlichen
+1. Auf GitHub ein neues **öffentliches** Repo anlegen, z. B. `ev-ladeplatz`.
+2. **Add file → Upload files** → alle Dateien aus diesem Ordner hochladen → Commit.
+3. Im Repo **Settings → Pages** → Source: **Deploy from a branch** → Branch `main`, Ordner `/ (root)` → Save.
+4. Nach 1–2 Minuten ist die Seite erreichbar unter `https://<github-name>.github.io/ev-ladeplatz/`.
+
+### 7. Domain in Firebase freigeben
+1. Firebase → **Authentication → Einstellungen → Autorisierte Domains** → **Domain hinzufügen**.
+2. `<github-name>.github.io` eintragen.
+
+### 8. (Empfohlen) API-Key auf eure Seite beschränken
+1. <https://console.cloud.google.com/apis/credentials> öffnen und das Firebase-Projekt auswählen.
+2. Den Key „Browser key (auto created by Firebase)“ öffnen.
+3. Anwendungseinschränkung: **Websites** → `https://<github-name>.github.io/*` hinzufügen → Speichern.
+
+### 9. Testen und starten
+- Seite öffnen, Code eingeben, Namen setzen, einen Ladepunkt testweise belegen und wieder freigeben.
+- Mit 2–3 Kolleg:innen eine Woche parallel zur WhatsApp-Gruppe testen.
+- Link und Code in der Gruppe anpinnen. Am Handy über „Zum Startbildschirm hinzufügen“ als App ablegen.
+
+---
+
+## Betrieb
+
+- **Code ändern:** In den Firestore-Regeln den Code austauschen und veröffentlichen. Bereits freigeschaltete Geräte bleiben freigeschaltet.
+- **Alle aussperren:** In Firestore → Daten die Sammlung `members` löschen. Danach muss jeder den (neuen) Code neu eingeben.
+- **Platz zurücksetzen:** In der App auf „Frei“ stellen. Alternativ das Dokument unter `slots` in der Konsole löschen.
+- **Aufräumen:** Nachrichten und Wartelisten-Einträge älter als 36 h werden von der App automatisch gelöscht.
+- **Kosten:** Die Gratis-Grenzen (50.000 Lese- und 20.000 Schreibvorgänge pro Tag) reichen für ein paar Dutzend Leute locker.
+
+## Dateien
+
+| Datei | Zweck |
+|---|---|
+| `index.html` | Die App |
+| `firebase-config.js` | Firebase-Zugangsdaten und Kontakt |
+| `firestore.rules` | Vorlage für die Sicherheitsregeln (Code nur in der Konsole eintragen!) |
+| `manifest.webmanifest`, `icon.svg` | App-Icon für den Startbildschirm |

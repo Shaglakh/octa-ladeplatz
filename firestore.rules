@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// WICHTIG: Den echten Zugangscode NUR in der Firebase-Konsole eintragen,
+// nicht in diese Datei im öffentlichen GitHub-Repo!
+// Ersetze unten ZUGANGSCODE_HIER durch euren Code (z. B. "Typ2-Carport-47").
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function member() {
+      return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+    function txt(v, max) { return v is string && v.size() <= max; }
+    // Zeitstempel darf max. 10 min von der Serverzeit abweichen
+    function fresh(t) {
+      return t is int && t > request.time.toMillis() - 600000 && t < request.time.toMillis() + 600000;
+    }
+    function old(t) { return t < request.time.toMillis() - 36 * 3600000; }
+
+    // Freischaltung per Zugangscode (einmal pro Gerät)
+    match /members/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'at'])
+        && request.resource.data.code == 'ZUGANGSCODE_HIER';
+    }
+
+    // 10 Ladepunkte: s1-1 … s5-2
+    match /slots/{id} {
+      allow read: if member();
+      allow create, update: if member()
+        && id in ['s1-1','s1-2','s2-1','s2-2','s3-1','s3-2','s4-1','s4-2','s5-1','s5-2']
+        && request.resource.data.keys().hasOnly(['status','name','until','swap','note','at'])
+        && request.resource.data.status in ['frei','laedt','voll','block']
+        && txt(request.resource.data.name, 40)
+        && txt(request.resource.data.until, 5)
+        && request.resource.data.swap is bool
+        && txt(request.resource.data.note, 120)
+        && fresh(request.resource.data.at);
+    }
+
+    // Warteliste
+    match /queue/{id} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['name','at','uid'])
+        && txt(request.resource.data.name, 40) && request.resource.data.name.size() > 0
+        && request.resource.data.uid == request.auth.uid
+        && fresh(request.resource.data.at);
+      allow delete: if member();
+    }
+
+    // Tauschbörse
+    match /msgs/{id} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['name','text','at','swap','uid'])
+        && txt(request.resource.data.name, 40) && request.resource.data.name.size() > 0
+        && txt(request.resource.data.text, 280) && request.resource.data.text.size() > 0
+        && request.resource.data.swap is bool
+        && request.resource.data.uid == request.auth.uid
+        && fresh(request.resource.data.at);
+      // eigene Nachrichten oder alles älter als 36 h löschen
+      allow delete: if member() && (resource.data.uid == request.auth.uid || old(resource.data.at));
+    }
+  }
+}

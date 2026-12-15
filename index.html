@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EV-Ladeplatz</title>
+<meta name="theme-color" content="#0b1433">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#121d47;--bg3:#1a2759;--ink:#eef1ff;--mute:#9ba7d8;--line:#2a3970;--free:#4fc1c6;--chg:#3b4fd8;--done:#f7e463;--blk:#e8452c;--unk:#56608a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--bg3);font-weight:700}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--done);outline-offset:2px}
+input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+.small{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 18px;border-bottom:1px solid var(--line)}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,7vw,48px)}
+#who{background:var(--bg2);border-radius:999px;padding:0 14px;font-weight:500;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+#conn{margin-top:10px}
+</style>
+<header><div class="wrap">
+  <div class="top">
+    <h1 id="headline">EV-Ladeplatz</h1>
+    <button id="who" type="button">Name setzen</button>
+  </div>
+  <div class="legend">
+    <span style="--c:var(--free)">Frei</span>
+    <span style="--c:var(--chg)">Lädt</span>
+    <span style="--c:var(--done)">Voll – Tausch möglich</span>
+    <span style="--c:var(--blk)">Blockiert</span>
+    <span style="--c:var(--unk)">Stand von gestern</span>
+  </div>
+  <p id="conn" class="small">Verbinde …</p>
+</div></header>
+
+<style>
+#gate{padding:28px 0}
+#gate .card{max-width:460px}
+#gate form{display:grid;gap:10px;margin-top:12px}
+#gate button{background:var(--free);color:#0b1433}
+</style>
+<section id="gate" hidden><div class="wrap"><div class="card">
+  <h2>Zugangscode</h2>
+  <p class="small" style="margin:0">Den Code findest du in der angepinnten Nachricht der WhatsApp-Gruppe. Du gibst ihn auf jedem Gerät nur einmal ein.</p>
+  <form id="gatef"><input id="code" autocomplete="off" placeholder="Code" required><button type="submit">Freischalten</button></form>
+</div></div></section>
+
+<div id="app" hidden>
+<style>
+.lot{padding:22px 0 8px}
+.roof{background:linear-gradient(var(--bg3),var(--bg2));border-radius:16px 16px 0 0;padding:8px 14px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:var(--bg2);padding:10px;border-radius:0 0 16px 16px}
+.stn{display:grid;grid-template-rows:auto 1fr 1fr;gap:6px}
+.stn h3{margin:0;font:700 13px "Red Hat Display";text-align:center;color:var(--mute)}
+.stn h3::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blk);margin-right:5px}
+.pt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px;border-radius:10px;background:var(--c);color:#0b1433;min-height:104px;font-weight:500;line-height:1.25}
+.pt b{font:800 20px "Red Hat Display"}
+.pt .n{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.pt .t{font-size:13px}
+.pt.dark{color:#fff}
+.pt.stale{opacity:.75}
+.pt .swap{margin-top:auto;font-size:12px;font-weight:700;background:#0b1433;color:var(--done);border-radius:6px;padding:2px 6px}
+@media(max-width:640px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.stn{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-column:span 2}.stn h3{grid-column:span 2;text-align:left}.pt{min-height:92px}}
+</style>
+<section class="lot"><div class="wrap">
+  <div class="roof"><span>Solar-Carport · Ladesäulen 1–5</span><span>je 2 × Typ 2 · eigenes Kabel</span></div>
+  <div class="row" id="row"></div>
+  <p class="small" style="margin-top:10px">Jede Säule hat 2 Typ-2-Steckdosen, die von den 4–5 Stellplätzen rundherum mit eigenem Ladekabel erreichbar sind. Trag den Ladepunkt ein, an dem du angesteckt bist. Tippe auf einen Platz, um den Status zu ändern. Einträge von gestern werden grau angezeigt, bis jemand sie aktualisiert.</p>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:16px 0 24px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg2);border-radius:16px;padding:18px}
+.q{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.q li{display:flex;align-items:center;gap:10px;background:var(--bg3);border-radius:10px;padding:8px 8px 8px 12px}
+.q .pos{font:800 20px "Red Hat Display";color:var(--done);width:24px}
+.q .nm{flex:1;font-weight:700;overflow-wrap:anywhere}
+.q button{min-height:36px;padding:0 10px;font-size:14px;background:var(--bg)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px}
+.go{background:var(--free);color:#0b1433;width:100%}
+.feed{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;max-height:480px;overflow:auto}
+.feed li{background:var(--bg3);border-radius:10px;padding:10px 12px}
+.feed li.swap{border-left:4px solid var(--done)}
+.feed .meta{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.feed p{margin:2px 0 0;overflow-wrap:anywhere}
+.send{display:flex;gap:8px}
+.send button{background:var(--chg);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.quick button{min-height:36px;font-size:14px;font-weight:500;background:var(--bg)}
+.empty{color:var(--mute);font-size:14px}
+</style>
+<section><div class="wrap cols">
+  <div class="card">
+    <h2>Warteliste</h2>
+    <ol class="q" id="queue"></ol>
+    <label class="chk"><input type="checkbox" id="onsite"> <span>Ich bin bereits am Firmengelände (Anstellen erst bei Ankunft)</span></label>
+    <button class="go" id="join" type="button">Ich möchte laden</button>
+  </div>
+  <div class="card">
+    <h2>Tauschbörse</h2>
+    <ul class="feed" id="feed"></ul>
+    <div class="quick" id="quick"></div>
+    <form class="send" id="sendf"><input id="msg" maxlength="280" placeholder="Nachricht an alle …" autocomplete="off"><button type="submit">Senden</button></form>
+  </div>
+</div></section>
+</div>
+
+<style>
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mute)}
+footer details{margin-top:8px}
+footer summary{cursor:pointer;color:var(--ink);font-weight:700;min-height:32px}
+footer p{margin:6px 0}
+</style>
+<footer><div class="wrap">
+  <p><b style="color:var(--ink)">Private Initiative von Kolleg:innen.</b> Kein Angebot und keine Einrichtung des Arbeitgebers.</p>
+  <details><summary>Datenschutz</summary>
+    <p>Gespeichert wird nur, was du selbst einträgst: dein Name oder Kürzel, der Status eines Ladepunkts, die Uhrzeit „voll ca.“, eine kurze Notiz, Einträge in der Warteliste und Nachrichten in der Tauschbörse.</p>
+    <p>Nachrichten und Wartelisten-Einträge werden nach spätestens 36 Stunden gelöscht. Der Status eines Ladepunkts wird beim nächsten Eintrag überschrieben. Es gibt keine Historie und keine Auswertung, wer wann da war.</p>
+    <p>Die Daten liegen in Google Firebase (Rechenzentrum in der EU). Dein Name wird nur auf deinem Gerät gemerkt.</p>
+    <p>Verantwortlich: <span id="contact"></span></p>
+  </details>
+</div></footer>
+
+<style>
+#ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#ov.on{display:flex}
+#sheet{background:var(--bg2);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+#sheet h2{display:flex;justify-content:space-between;align-items:center}
+.sts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
+.sts button{background:var(--c);color:#0b1433;border:3px solid transparent}
+.sts button.dark{color:#fff}
+.sts button[aria-pressed=true]{border-color:var(--ink)}
+.f{display:grid;gap:6px;margin-bottom:12px;font-size:14px;color:var(--mute)}
+.acts .save{background:var(--free);color:#0b1433;width:100%}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
+</style>
+<div id="ov"><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
+  <h2><span id="sh">Platz</span><button id="x" type="button" aria-label="Schließen">✕</button></h2>
+  <div class="sts" id="sts"></div>
+  <div id="more">
+    <label class="f">Name oder Kürzel<input id="fn" maxlength="40"></label>
+    <label class="f slotonly">Voll ca. um<input id="ft" type="time"></label>
+    <label class="chk slotonly"><input type="checkbox" id="fs"> <span>Tausch anbieten, sobald voll (Platz geht an die Warteliste)</span></label>
+    <label class="f slotonly">Notiz<input id="fo" maxlength="120" placeholder="z. B. bin bis 14 Uhr im Labor"></label>
+  </div>
+  <div class="acts"><button class="save" id="save" type="button">Speichern</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { firebaseConfig, SITE } from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, orderBy, limit, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={frei:{t:'Frei',c:'var(--free)'},laedt:{t:'Lädt',c:'var(--chg)',dark:1},voll:{t:'Voll – Tausch',c:'var(--done)'},block:{t:'Blockiert',c:'var(--blk)',dark:1}};
+const PTS=[];for(let s=1;s<=5;s++)for(const p of[1,2])PTS.push({id:'s'+s+'-'+p,label:s+'.'+p,st:s});
+const MAXAGE=36*36e5;
+let slots={},queue=[],msgs=[],db=null,uid=null,cur=null,pick='frei',purged=new Set();
+let me='';try{me=localStorage.getItem('evname')||''}catch(e){}
+
+document.title=SITE.title;$('#contact').textContent=SITE.contact;
+const day=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const today=()=>day(Date.now());
+const hm=ms=>new Date(ms).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'gerade':m<60?'vor '+m+' min':'vor '+Math.floor(m/60)+' h'};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)};
+const state=id=>{const d=slots[id];if(!d||!d.status||d.status==='frei')return{status:'frei'};return{...d,stale:day(d.at||0)!==today()}};
+
+function tile(p){
+  const s=state(p.id),k=ST[s.status]||ST.frei;
+  const c=s.stale?'var(--unk)':k.c,dark=s.stale||k.dark;
+  let h='<b>'+esc(p.label)+'</b><span class="t">'+(s.stale?'Stand von gestern':k.t)+'</span>';
+  if(s.status!=='frei'){
+    if(s.name)h+='<span class="n">'+esc(s.name)+'</span>';
+    if(s.status==='laedt'&&s.until)h+='<span class="t">voll ca. '+esc(s.until)+'</span>';
+    if(s.status==='voll'||s.swap)h+='<span class="swap">Tausch möglich</span>';
+  }
+  return '<button type="button" class="pt'+(dark?' dark':'')+(s.stale?' stale':'')+'" style="--c:'+c+'" data-id="'+p.id+'" aria-label="Platz '+esc(p.label)+': '+esc(k.t)+'">'+h+'</button>';
+}
+function drawLot(){
+  let h='';for(let s=1;s<=5;s++)h+='<div class="stn"><h3>Säule '+s+'</h3>'+PTS.filter(p=>p.st===s).map(tile).join('')+'</div>';
+  $('#row').innerHTML=h;
+  const live=PTS.map(p=>state(p.id)).filter(s=>!s.stale);
+  const free=PTS.filter(p=>{const s=state(p.id);return s.status==='frei'||s.stale}).length;
+  const swap=live.filter(s=>s.status==='voll'||(s.status==='laedt'&&s.swap)).length;
+  $('#headline').textContent=free?free+' von 10 Ladepunkten frei':swap?'Alles belegt – '+swap+'× Tausch möglich':'Alle 10 Ladepunkte belegt';
+}
+function drawQueue(){
+  const q=[...queue].filter(x=>day(x.at)===today()).sort((a,b)=>a.at-b.at);
+  $('#queue').innerHTML=q.length?q.map((x,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(x.name)+'<br><span class="small">seit '+hm(x.at)+'</span></span><button type="button" data-q="'+esc(x.id)+'">'+(x.uid===uid?'Austragen':'Entfernen')+'</button></li>').join(''):'<li class="empty" style="background:none">Niemand wartet gerade.</li>';
+}
+function drawFeed(){
+  const m=[...msgs].filter(x=>Date.now()-x.at<MAXAGE).sort((a,b)=>b.at-a.at);
+  $('#feed').innerHTML=m.length?m.map(x=>'<li'+(x.swap?' class="swap"':'')+'><div class="meta"><b>'+esc(x.name)+'</b><span>'+ago(x.at)+'</span></div><p>'+esc(x.text)+'</p></li>').join(''):'<li class="empty" style="background:none">Noch keine Nachrichten.</li>';
+}
+function drawWho(){$('#who').textContent=me?'Ich: '+me:'Name setzen'}
+function drawAll(){drawLot();drawQueue();drawFeed();drawWho()}
+
+function setName(n){me=n.trim().slice(0,40);try{localStorage.setItem('evname',me)}catch(e){}drawWho()}
+function ensureName(){if(me)return true;openSheet({id:'__name'});toast('Bitte zuerst Namen setzen');return false}
+
+function openSheet(p){
+  cur=p;const isName=p.id==='__name';
+  $('#sh').textContent=isName?'Dein Name':'Platz '+p.label;
+  $('#sts').hidden=isName;document.querySelectorAll('.slotonly').forEach(e=>e.hidden=isName);
+  if(isName)$('#fn').value=me;
+  else{
+    const s=state(p.id),old=s.stale||s.status==='frei';pick=s.stale?'frei':s.status;
+    $('#fn').value=old?me:(s.name||'');$('#ft').value=old?'':(s.until||'');$('#fs').checked=!old&&!!s.swap;$('#fo').value=old?'':(s.note||'');
+    drawSts();
+  }
+  $('#ov').classList.add('on');setTimeout(()=>$('#fn').focus(),50);
+}
+function drawSts(){
+  $('#sts').innerHTML=Object.entries(ST).map(([k,v])=>'<button type="button" data-s="'+k+'" class="'+(v.dark?'dark':'')+'" style="--c:'+v.c+'" aria-pressed="'+(pick===k)+'">'+v.t+'</button>').join('');
+  document.querySelectorAll('#more label').forEach((l,i)=>{if(i>0)l.style.opacity=pick==='frei'?.4:1});
+}
+const close=()=>{$('#ov').classList.remove('on');cur=null};
+
+async function write(path,data){
+  if(!db){toast('Keine Verbindung – nichts gespeichert');return false}
+  try{data===null?await deleteDoc(doc(db,path)):await setDoc(doc(db,path),data);return true}
+  catch(e){toast(e.code==='permission-denied'?'Keine Berechtigung – Zugangscode prüfen':'Speichern fehlgeschlagen');console.error(e);return false}
+}
+async function post(text,swap){
+  if(!ensureName())return false;
+  const t=text.trim().slice(0,280);if(!t)return false;
+  return write('msgs/'+rid(),{name:me,text:t,at:Date.now(),swap:!!swap,uid});
+}
+async function save(){
+  if(!cur)return;
+  if(cur.id==='__name'){setName($('#fn').value);close();return}
+  const p=cur,name=$('#fn').value.trim().slice(0,40);
+  if(pick!=='frei'&&pick!=='block'&&!name){toast('Bitte Namen eintragen');return}
+  if(name&&!me)setName(name);
+  const before=state(p.id),was=before.stale?'frei':before.status;
+  const d=pick==='frei'?{status:'frei',name:'',until:'',swap:false,note:'',at:Date.now()}
+    :{status:pick,name,until:$('#ft').value||'',swap:$('#fs').checked,note:$('#fo').value.trim().slice(0,120),at:Date.now()};
+  close();
+  if(!await write('slots/'+p.id,d))return;
+  toast('Platz '+p.label+' gespeichert');
+  if(pick==='voll'&&was!=='voll')post((name||me)+' ist auf '+p.label+' voll geladen – wer übernimmt den Platz?'+(d.note?' ('+d.note+')':''),true);
+  else if(pick==='frei'&&was!=='frei')post('Ladepunkt '+p.label+' ist jetzt frei.',true);
+}
+function purgeOld(list,col){
+  for(const x of list){
+    if(Date.now()-x.at>MAXAGE&&!purged.has(x.id)){purged.add(x.id);deleteDoc(doc(db,col+'/'+x.id)).catch(()=>{})}
+  }
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id],[data-s],[data-q]');if(!t)return;
+  if(t.dataset.id){const p=PTS.find(x=>x.id===t.dataset.id);if(p)openSheet(p)}
+  else if(t.dataset.s){pick=t.dataset.s;drawSts()}
+  else if(t.dataset.q)write('queue/'+t.dataset.q,null);
+});
+$('#x').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#save').onclick=save;$('#who').onclick=()=>openSheet({id:'__name'});
+$('#join').onclick=async()=>{
+  if(!ensureName())return;
+  if(!$('#onsite').checked){toast('Anstellen erst, wenn du am Gelände bist');return}
+  if(queue.some(x=>x.uid===uid&&day(x.at)===today())){toast('Du stehst schon auf der Liste');return}
+  if(await write('queue/'+rid(),{name:me,at:Date.now(),uid})){$('#onsite').checked=false;toast('Eingetragen')}
+};
+$('#sendf').onsubmit=async e=>{e.preventDefault();if(await post($('#msg').value))$('#msg').value=''};
+const QUICK=['Wer ist bald voll? Würde tauschen.','Ich bin voll, kann meinen Platz abgeben.','Verbrenner blockiert einen Ladeplatz.','Ich hole mein Auto in 10 min.'];
+$('#quick').innerHTML=QUICK.map((q,i)=>'<button type="button" data-k="'+i+'">'+esc(q)+'</button>').join('');
+$('#quick').onclick=e=>{const b=e.target.closest('[data-k]');if(b){$('#msg').value=QUICK[b.dataset.k];$('#msg').focus()}};
+setInterval(()=>{if(!$('#app').hidden){drawLot();drawQueue();drawFeed()}},60000);
+
+function startLive(){
+  $('#gate').hidden=true;$('#app').hidden=false;drawAll();
+  const conn=$('#conn'),ok=()=>conn.textContent='Live · aktualisiert sich automatisch';
+  const err=e=>{console.error(e);conn.textContent=e.code==='permission-denied'?'Kein Zugriff – Zugangscode wurde geändert? Seite neu laden.':'Verbindungsfehler – Seite neu laden.'};
+  const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  onSnapshot(collection(db,'slots'),s=>{ok();slots={};for(const r of rows(s))slots[r.id]=r;drawLot()},err);
+  onSnapshot(collection(db,'queue'),s=>{ok();queue=rows(s);purgeOld(queue,'queue');drawQueue()},err);
+  onSnapshot(query(collection(db,'msgs'),orderBy('at','desc'),limit(60)),s=>{ok();msgs=rows(s);purgeOld(msgs,'msgs');drawFeed()},err);
+}
+function showGate(){$('#conn').textContent='Zugangscode nötig';$('#gate').hidden=false;$('#app').hidden=true;setTimeout(()=>$('#code').focus(),50)}
+$('#gatef').onsubmit=async e=>{
+  e.preventDefault();
+  try{await setDoc(doc(db,'members/'+uid),{code:$('#code').value.trim(),at:Date.now()});startLive()}
+  catch(err){toast(err.code==='permission-denied'?'Falscher Code':'Fehler – bitte nochmal');console.error(err)}
+};
+
+try{
+  const app=initializeApp(firebaseConfig);db=getFirestore(app);const auth=getAuth(app);
+  const timer=setTimeout(()=>$('#conn').textContent='Keine Verbindung. Internet prüfen und neu laden.',10000);
+  onAuthStateChanged(auth,async u=>{
+    if(!u)return;clearTimeout(timer);uid=u.uid;
+    try{(await getDoc(doc(db,'members/'+uid))).exists()?startLive():showGate()}
+    catch(e){showGate()}
+  });
+  signInAnonymously(auth).catch(e=>{clearTimeout(timer);console.error(e);$('#conn').textContent='Anmeldung fehlgeschlagen – ist „Anonym“ in Firebase aktiviert?'});
+}catch(e){console.error(e);$('#conn').textContent='Firebase-Konfiguration fehlt (firebase-config.js).'}
+</script>
+</body>
+</html>

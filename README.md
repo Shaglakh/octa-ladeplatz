@@ -71,6 +71,7 @@ Mitmachen geht nur mit dem Zugangscode aus der WhatsApp-Gruppe.
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.4 | 16.12.2026 | Status „Defekt“ + Mail an Haustechnik, Regel-Zeile `status in [...]` um 'defekt' erweitert |
 | 1.3 | 16.12.2026 | WhatsApp-Knopf (freiwillige Nummer), neue Firestore-Regeln nötig |
 | 1.2 | 16.12.2026 | Orange „Fertig – abhängen“ nach Ablauf der Ladezeit, grau erst nach 14 h |
 | 1.1 | 15.12.2026 | „Frei – sofort freigeben“ mit einem Tipp |

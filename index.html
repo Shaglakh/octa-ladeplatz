@@ -138,7 +138,8 @@ footer p{margin:6px 0}
   <details><summary>Datenschutz</summary>
     <p>Gespeichert wird nur, was du selbst einträgst: dein Name oder Kürzel, der Status eines Ladepunkts, die Uhrzeit „voll ca.“, eine kurze Notiz, Einträge in der Warteliste und Nachrichten in der Tauschbörse.</p>
     <p>Nachrichten und Wartelisten-Einträge werden nach spätestens 36 Stunden gelöscht. Der Status eines Ladepunkts wird beim nächsten Eintrag überschrieben. Es gibt keine Historie und keine Auswertung, wer wann da war.</p>
-    <p>Die Daten liegen in Google Firebase (Rechenzentrum in der EU). Dein Name wird nur auf deinem Gerät gemerkt.</p>
+    <p>Die Daten liegen in Google Firebase (Rechenzentrum in der EU). Dein Name wird auf deinem Gerät gemerkt.</p>
+    <p>Freiwillig kannst du eine WhatsApp-Nummer hinterlegen, damit dich andere direkt anschreiben können. Sie ist für alle mit Zugangscode sichtbar und wird gelöscht, sobald du das Feld leerst und speicherst.</p>
     <p>Verantwortlich: <span id="contact"></span></p>
   </details>
 </div></footer>
@@ -154,13 +155,20 @@ footer p{margin:6px 0}
 .sts button[aria-pressed=true]{border-color:var(--ink)}
 .f{display:grid;gap:6px;margin-bottom:12px;font-size:14px;color:var(--mute)}
 .acts .save{background:var(--free);color:#0b1433;width:100%}
+.wa{display:inline-flex;align-items:center;gap:6px;background:#25d366;color:#0b1433;font-weight:700;font-size:14px;border-radius:8px;padding:4px 10px;text-decoration:none;min-height:32px}
+#wa{display:flex;justify-content:center;min-height:44px;font-size:16px;margin-bottom:12px}
+.feed .meta .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q .wa{min-height:36px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
 </style>
 <div id="ov"><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
   <h2><span id="sh">Platz</span><button id="x" type="button" aria-label="Schließen">✕</button></h2>
   <div class="sts" id="sts"></div>
   <div id="more">
+    <a id="wa" class="wa" target="_blank" rel="noopener" hidden></a>
     <label class="f">Name oder Kürzel<input id="fn" maxlength="40"></label>
+    <label class="f nameonly">WhatsApp-Nummer (freiwillig)<input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="z. B. 0664 1234567" autocomplete="tel"></label>
+    <p class="small nameonly" style="margin:-4px 0 12px">Wenn du deine Nummer einträgst, sehen alle mit Zugangscode einen WhatsApp-Knopf bei deinen Plätzen und Nachrichten. Feld leeren und speichern löscht die Nummer wieder.</p>
     <label class="f slotonly">Voll ca. um<input id="ft" type="time"></label>
     <label class="chk slotonly"><input type="checkbox" id="fs"> <span>Tausch anbieten, sobald voll (Platz geht an die Warteliste)</span></label>
     <label class="f slotonly">Notiz<input id="fo" maxlength="120" placeholder="z. B. bin bis 14 Uhr im Labor"></label>
@@ -180,8 +188,11 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ST={frei:{t:'Frei',c:'var(--free)'},fertig:{t:'Fertig – abhängen',c:'var(--fin)',hide:1},laedt:{t:'Lädt',c:'var(--chg)',dark:1},voll:{t:'Voll – Tausch',c:'var(--done)'},block:{t:'Blockiert',c:'var(--blk)',dark:1}};
 const PTS=[];for(let s=1;s<=5;s++)for(const p of[1,2])PTS.push({id:'s'+s+'-'+p,label:s+'.'+p,st:s});
 const MAXAGE=36*36e5;
-let slots={},queue=[],msgs=[],db=null,uid=null,cur=null,pick='frei',purged=new Set();
-let me='';try{me=localStorage.getItem('evname')||''}catch(e){}
+let slots={},queue=[],msgs=[],profiles={},db=null,uid=null,cur=null,pick='frei',purged=new Set();
+let me='',tel='';try{me=localStorage.getItem('evname')||'';tel=localStorage.getItem('evtel')||''}catch(e){}
+const normTel=v=>{let d=String(v||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='43'+d.slice(1);return d.replace(/\D/g,'').slice(0,15)};
+const waOf=(u,text)=>{const t=u&&u!==uid&&profiles[u]&&profiles[u].tel;return t&&/^\d{8,15}$/.test(t)?'https://wa.me/'+t+'?text='+encodeURIComponent(text):''};
+const waBtn=(u,name,text)=>{const h=waOf(u,text);return h?'<a class="wa" href="'+esc(h)+'" target="_blank" rel="noopener" aria-label="WhatsApp an '+esc(name)+'">WhatsApp</a>':''};
 
 document.title=SITE.title;$('#contact').textContent=SITE.contact;
 const day=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -215,11 +226,11 @@ function drawLot(){
 }
 function drawQueue(){
   const q=[...queue].filter(x=>day(x.at)===today()).sort((a,b)=>a.at-b.at);
-  $('#queue').innerHTML=q.length?q.map((x,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(x.name)+'<br><span class="small">seit '+hm(x.at)+'</span></span><button type="button" data-q="'+esc(x.id)+'">'+(x.uid===uid?'Austragen':'Entfernen')+'</button></li>').join(''):'<li class="empty" style="background:none">Niemand wartet gerade.</li>';
+  $('#queue').innerHTML=q.length?q.map((x,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(x.name)+'<br><span class="small">seit '+hm(x.at)+'</span></span>'+waBtn(x.uid,x.name,'Hi '+x.name+', wegen der Ladeplatz-Warteliste: ')+'<button type="button" data-q="'+esc(x.id)+'">'+(x.uid===uid?'Austragen':'Entfernen')+'</button></li>').join(''):'<li class="empty" style="background:none">Niemand wartet gerade.</li>';
 }
 function drawFeed(){
   const m=[...msgs].filter(x=>Date.now()-x.at<MAXAGE).sort((a,b)=>b.at-a.at);
-  $('#feed').innerHTML=m.length?m.map(x=>'<li'+(x.swap?' class="swap"':'')+'><div class="meta"><b>'+esc(x.name)+'</b><span>'+ago(x.at)+'</span></div><p>'+esc(x.text)+'</p></li>').join(''):'<li class="empty" style="background:none">Noch keine Nachrichten.</li>';
+  $('#feed').innerHTML=m.length?m.map(x=>'<li'+(x.swap?' class="swap"':'')+'><div class="meta"><span class="who"><b>'+esc(x.name)+'</b>'+waBtn(x.uid,x.name,'Hi '+x.name+', wegen deiner Nachricht in der Ladeplatz-App: ')+'</span><span>'+ago(x.at)+'</span></div><p>'+esc(x.text)+'</p></li>').join(''):'<li class="empty" style="background:none">Noch keine Nachrichten.</li>';
 }
 function drawWho(){$('#who').textContent=me?'Ich: '+me:'Name setzen'}
 function drawAll(){drawLot();drawQueue();drawFeed();drawWho()}
@@ -230,12 +241,15 @@ function ensureName(){if(me)return true;openSheet({id:'__name'});toast('Bitte zu
 function openSheet(p){
   cur=p;const isName=p.id==='__name';
   $('#sh').textContent=isName?'Dein Name':'Platz '+p.label;
-  $('#sts').hidden=isName;document.querySelectorAll('.slotonly').forEach(e=>e.hidden=isName);
-  if(isName){$('#fn').value=me;$('#more').hidden=false;$('#save').textContent='Speichern'}
+  $('#sts').hidden=isName;document.querySelectorAll('.slotonly').forEach(e=>e.hidden=isName);document.querySelectorAll('.nameonly').forEach(e=>e.hidden=!isName);
+  const wa=$('#wa');wa.hidden=true;
+  if(isName){$('#fn').value=me;$('#fp').value=tel;$('#more').hidden=false;$('#save').textContent='Speichern'}
   else{
     const s=state(p.id),old=s.stale||s.status==='frei';pick=s.stale?'frei':s.status==='fertig'?'laedt':s.status;
     $('#fn').value=old?me:(s.name||'');$('#ft').value=old?'':(s.until||'');$('#fs').checked=!old&&!!s.swap;$('#fo').value=old?'':(s.note||'');
     drawSts();
+    const h=!old&&s.status!=='block'&&waOf(s.uid,'Hi '+(s.name||'')+', wegen Ladeplatz '+p.label+': ');
+    if(h){wa.href=h;wa.textContent='WhatsApp an '+(s.name||'Besitzer');wa.hidden=false}
   }
   $('#ov').classList.add('on');setTimeout(()=>$('#fn').focus(),50);
 }
@@ -259,13 +273,23 @@ async function post(text,swap){
 }
 async function save(){
   if(!cur)return;
-  if(cur.id==='__name'){setName($('#fn').value);close();return}
+  if(cur.id==='__name'){
+    setName($('#fn').value);const raw=$('#fp').value.trim(),t=raw?normTel(raw):'';
+    if(raw&&!/^\d{8,15}$/.test(t)){toast('Nummer ungültig');return}
+    close();
+    const changed=t!==tel||(t&&profiles[uid]&&profiles[uid].name!==me);
+    if(changed){
+      const ok=t?await write('profiles/'+uid,{name:me||'?',tel:t,at:Date.now()}):(!profiles[uid]||await write('profiles/'+uid,null));
+      if(ok){tel=t;try{localStorage.setItem('evtel',tel)}catch(e){}toast(t?'Nummer gespeichert':'Nummer gelöscht')}
+    }
+    return;
+  }
   const p=cur,name=$('#fn').value.trim().slice(0,40);
   if(pick!=='frei'&&pick!=='block'&&!name){toast('Bitte Namen eintragen');return}
   if(name&&!me)setName(name);
   const before=state(p.id),was=before.stale?'frei':before.status;
-  const d=pick==='frei'?{status:'frei',name:'',until:'',swap:false,note:'',at:Date.now()}
-    :{status:pick,name,until:$('#ft').value||'',swap:$('#fs').checked,note:$('#fo').value.trim().slice(0,120),at:Date.now()};
+  const d=pick==='frei'?{status:'frei',name:'',until:'',swap:false,note:'',at:Date.now(),uid:''}
+    :{status:pick,name,until:$('#ft').value||'',swap:$('#fs').checked,note:$('#fo').value.trim().slice(0,120),at:Date.now(),uid};
   close();
   if(!await write('slots/'+p.id,d))return;
   toast('Platz '+p.label+' gespeichert');
@@ -305,6 +329,7 @@ function startLive(){
   const err=e=>{console.error(e);conn.textContent=e.code==='permission-denied'?'Kein Zugriff – Zugangscode wurde geändert? Seite neu laden.':'Verbindungsfehler – Seite neu laden.'};
   const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
   onSnapshot(collection(db,'slots'),s=>{ok();slots={};for(const r of rows(s))slots[r.id]=r;drawLot()},err);
+  onSnapshot(collection(db,'profiles'),s=>{profiles={};for(const r of rows(s))profiles[r.id]=r;drawQueue();drawFeed()},err);
   onSnapshot(collection(db,'queue'),s=>{ok();queue=rows(s);purgeOld(queue,'queue');drawQueue()},err);
   onSnapshot(query(collection(db,'msgs'),orderBy('at','desc'),limit(60)),s=>{ok();msgs=rows(s);purgeOld(msgs,'msgs');drawFeed()},err);
 }

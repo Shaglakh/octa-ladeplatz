@@ -31,13 +31,26 @@ service cloud.firestore {
       allow read: if member();
       allow create, update: if member()
         && id in ['s1-1','s1-2','s2-1','s2-2','s3-1','s3-2','s4-1','s4-2','s5-1','s5-2']
-        && request.resource.data.keys().hasOnly(['status','name','until','swap','note','at'])
+        && request.resource.data.keys().hasOnly(['status','name','until','swap','note','at','uid'])
         && request.resource.data.status in ['frei','laedt','voll','block']
         && txt(request.resource.data.name, 40)
         && txt(request.resource.data.until, 5)
         && request.resource.data.swap is bool
         && txt(request.resource.data.note, 120)
+        && fresh(request.resource.data.at)
+        && (request.resource.data.get('uid', '') == '' || request.resource.data.uid == request.auth.uid);
+    }
+
+    // Freiwillige WhatsApp-Nummer, nur eigenes Profil änderbar
+    match /profiles/{uid} {
+      allow read: if member();
+      allow create, update: if member() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','tel','at'])
+        && txt(request.resource.data.name, 40)
+        && request.resource.data.tel is string
+        && request.resource.data.tel.matches('^[0-9]{8,15}$')
         && fresh(request.resource.data.at);
+      allow delete: if member() && request.auth.uid == uid;
     }
 
     // Warteliste

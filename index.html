@@ -38,19 +38,19 @@ header h1{font-size:clamp(30px,7vw,48px)}
 #conn{margin-top:10px}
 .tr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #help{background:var(--bg2);border-radius:999px;padding:0 14px;font-weight:500;font-size:14px}
-.lang{display:flex;background:var(--bg2);border-radius:999px;padding:3px}
-.lang button{min-height:38px;padding:0 10px;border-radius:999px;background:none;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--mute)}
-.lang button svg{width:22px;height:15px;border-radius:2px;display:block}
-.lang button[aria-pressed=true]{background:var(--bg3);color:var(--ink)}
+.lang{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:999px;padding:0 6px 0 12px;color:var(--mute)}
+.lang svg{width:18px;height:18px;flex:none}
+.lang select{background:none;border:0;color:var(--ink);font-size:15px;min-height:44px;padding:0 4px;max-width:9.5em}
+.lang select option{background:var(--bg2);color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#wajoin{min-height:44px;border-radius:999px;padding:0 14px}
 </style>
 <header><div class="wrap">
   <div class="top">
     <h1 id="headline">EV-Ladeplatz</h1>
     <div class="tr">
-      <div class="lang" role="group" aria-label="Sprache / Language">
-        <button type="button" data-lang="de" aria-label="Deutsch"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c8102e"/><rect y="6.67" width="30" height="6.67" fill="#fff"/></svg>DE</button>
-        <button type="button" data-lang="en" aria-label="English"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#uk)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>EN</button>
-      </div>
+      <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="sr" data-t="lang">Sprache</span><select id="langsel"></select></label>
+      <a id="wajoin" class="wa" target="_blank" rel="noopener" hidden data-t="waJoin">WhatsApp-Gruppe</a>
       <button id="help" type="button" data-t="helpBtn">Hilfe</button>
       <button id="who" type="button">Name setzen</button>
     </div>
@@ -79,6 +79,8 @@ header h1{font-size:clamp(30px,7vw,48px)}
   <form id="gatef"><input id="code" autocomplete="off" placeholder="Code" required><button type="submit" data-t="gate_b">Freischalten</button></form>
 </div></div></section>
 
+<section id="bannedv" hidden><div class="wrap"><div class="card" style="margin:28px 0;max-width:520px"><h2>⛔</h2><p data-t="banned" style="margin:0">Gesperrt</p></div></div></section>
+
 <div id="app" hidden>
 <style>
 .lot{padding:22px 0 8px}
@@ -98,10 +100,11 @@ header h1{font-size:clamp(30px,7vw,48px)}
 .rdrow{grid-template-columns:repeat(2,minmax(0,1fr))}
 .notice{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg2);border-left:4px solid var(--fin);font-size:15px}
 .notice b{color:var(--fin)}
+.notice p{margin:0;white-space:pre-line;display:inline}
 @media(max-width:640px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.stn{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-column:span 2}.stn h3{grid-column:span 2;text-align:left}.pt{min-height:92px}}
 </style>
 <section class="lot"><div class="wrap">
-  <p class="notice"><b data-t="nt_h">Hinweis:</b> <span data-t="nt">Ab ca. März 2027 werden die Stellplätze direkt neben den Ladesäulen am Boden markiert. Diese Plätze dürfen dann nur während des Ladevorgangs belegt werden – nach dem Laden bitte umparken.</span></p>
+  <div id="notices"></div>
   <div class="roof"><span data-t="roof1">Solar-Carport · Ladesäulen 1–5</span><span data-t="roof2">je 2 × Typ 2 · eigenes Kabel</span></div>
   <div class="row" id="row"></div>
   <p class="small" style="margin-top:10px" data-t="help">Jede Säule hat 2 Typ-2-Steckdosen, die von den 4–5 Stellplätzen rundherum mit eigenem Ladekabel erreichbar sind. Trag den Ladepunkt ein, an dem du angesteckt bist. Tippe auf einen Platz, um den Status zu ändern. Ist die Uhrzeit „voll ca.“ erreicht, wird der Platz orange. Einträge älter als 14 Stunden werden grau angezeigt, bis jemand sie aktualisiert.</p>
@@ -183,7 +186,7 @@ footer p{margin:6px 0}
     <p data-t="dp4">Freiwillig kannst du eine WhatsApp-Nummer hinterlegen, damit dich andere direkt anschreiben können. Sie ist für alle mit Zugangscode sichtbar und wird gelöscht, sobald du das Feld leerst und speicherst.</p>
     <p><span data-t="dp_resp">Verantwortlich:</span> <span id="contact"></span></p>
   </details>
-  <p class="small" id="ver">Version 1.9 · 17.12.2026</p>
+  <p class="small" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="ver">Version 2.0 · 17.12.2026</span><button id="admbtn" type="button" data-t="adminBtn" style="min-height:36px;font-size:13px;background:var(--bg2);color:var(--mute)">Admin</button></p>
 </div></footer>
 
 <style>
@@ -208,6 +211,7 @@ footer p{margin:6px 0}
   <div class="sts" id="sts"></div>
   <div id="more">
     <a id="wa" class="wa" target="_blank" rel="noopener" hidden></a>
+    <div id="sban" style="margin-bottom:8px"></div>
     <label class="f"><span data-t="s_name">Name oder Kürzel</span><input id="fn" maxlength="40"></label>
     <label class="f nameonly"><span data-t="s_tel">WhatsApp-Nummer (freiwillig)</span><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="z. B. 0664 1234567" data-tp="s_telph" autocomplete="tel"></label>
     <p class="small nameonly" style="margin:-4px 0 12px" data-t="s_telhint">Wenn du deine Nummer einträgst, sehen alle mit Zugangscode einen WhatsApp-Knopf bei deinen Plätzen und Nachrichten. Feld leeren und speichern löscht die Nummer wieder.</p>
@@ -217,10 +221,50 @@ footer p{margin:6px 0}
   </div>
   <div class="acts"><button class="save" id="save" type="button">Speichern</button></div>
 </div></div>
+<style>
+#admov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#admov.on{display:flex}
+#adms{background:var(--bg2);width:100%;max-width:620px;border-radius:18px 18px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+#adms h2{display:flex;justify-content:space-between;align-items:center}
+#adms h3{font:800 17px "Red Hat Display";margin:18px 0 8px}
+#adms textarea{width:100%;min-height:90px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;color:inherit;resize:vertical}
+#adms .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#adms .pri{background:var(--free);color:#0b1433}
+.nlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nlist li{background:var(--bg3);border-radius:10px;padding:10px 12px}
+.nlist li p{margin:0 0 8px;white-space:pre-line}
+.nlist .row2 button,.nlist .row2 a{min-height:36px;font-size:14px}
+.nlist .row2 button,#blist button{background:var(--bg)}
+.mod{min-height:30px!important;padding:0 8px!important;font-size:12px!important;background:var(--bg)!important;color:var(--blk)!important}
+.okmsg{color:var(--free);font-weight:700}
+</style>
+<div id="admov"><div id="adms" role="dialog" aria-modal="true" aria-labelledby="admh">
+  <h2><span id="admh" data-t="adm_h">Admin-Bereich</span><button id="admx" type="button" aria-label="Schließen" data-ta="close">✕</button></h2>
+  <form id="admgate">
+    <label class="f"><span data-t="adm_code">Admin-Code (6 Ziffern)</span><input id="admcode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label>
+    <button class="pri" type="submit" data-t="adm_unlock" style="width:100%">Freischalten</button>
+  </form>
+  <div id="admpanel" hidden>
+    <p class="okmsg" data-t="adm_ok">Admin-Modus aktiv</p>
+    <h3 data-t="nt_h">Hinweise</h3>
+    <ul class="nlist" id="nlist"></ul>
+    <h3 id="ntformh" data-t="nt_new">Neuer Hinweis</h3>
+    <label class="f"><span data-t="nt_de">Text Deutsch</span><textarea id="ntde" maxlength="600"></textarea></label>
+    <label class="f"><span data-t="nt_en">Text Englisch</span><textarea id="nten" maxlength="600"></textarea></label>
+    <div class="row2"><button class="pri" id="ntsave" type="button" data-t="nt_save">Hinweis speichern</button><button id="ntcancel" type="button" hidden>✕</button></div>
+    <h3 data-t="wa_h">Link zur WhatsApp-Gruppe</h3>
+    <p class="small" data-t="wa_hint" style="margin:0 0 8px"></p>
+    <div class="row2"><input id="walink" inputmode="url" placeholder="https://chat.whatsapp.com/…" style="flex:1;min-width:220px"><button class="pri" id="wasave" type="button" data-t="wa_save">Link speichern</button></div>
+    <h3 data-t="ban_h">Gesperrte Nutzer</h3>
+    <ul class="nlist" id="blist"></ul>
+    <div class="row2" style="margin-top:20px"><button id="admoff" type="button" data-t="adm_off" style="background:var(--bg);color:var(--mute)"></button></div>
+  </div>
+</div></div>
 <div id="toast" role="status"></div>
 
 <script type="module">
 import { firebaseConfig, SITE } from './firebase-config.js';
+import { I18N, LANGS } from './i18n.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, orderBy, limit, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -228,134 +272,29 @@ import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, orderB
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- Texte DE / EN ---------- */
-const L={
-de:{
-  lg_free:'Frei',lg_chg:'Lädt',lg_done:'Voll – Tausch möglich',lg_blk:'Blockiert',lg_fin:'Fertig – bitte abhängen',lg_unk:'Älter als 14 h',lg_def:'Defekt',
-  gate_h:'Zugangscode',gate_p:'Den Code findest du in der angepinnten Nachricht der WhatsApp-Gruppe. Du gibst ihn auf jedem Gerät nur einmal ein.',gate_b:'Freischalten',
-  roof1:'Solar-Carport · Ladesäulen 1–5',roof2:'je 2 × Typ 2 · eigenes Kabel',
-  help:'Jede Säule hat 2 Typ-2-Steckdosen, die von den 4–5 Stellplätzen rundherum mit eigenem Ladekabel erreichbar sind. Trag den Ladepunkt ein, an dem du angesteckt bist. Tippe auf einen Platz, um den Status zu ändern. Ist die Uhrzeit „voll ca.“ erreicht, wird der Platz orange. Einträge älter als 14 Stunden werden grau angezeigt, bis jemand sie aktualisiert.',
-  q_h:'Warteliste',q_pref:'Wunsch-Säule (wo du parkst):',q_onsite:'Ich bin bereits am Firmengelände (Anstellen erst bei Ankunft)',q_join:'Ich möchte laden',
-  f_h:'Tauschbörse',f_ph:'Nachricht an alle …',f_send:'Senden',
-  ft_b:'Private Initiative von Kolleg:innen.',ft_s:'Kein Angebot und keine Einrichtung des Arbeitgebers.',dp_h:'Datenschutz',dp_resp:'Verantwortlich:',
-  dp1:'Gespeichert wird nur, was du selbst einträgst: dein Name oder Kürzel, der Status eines Ladepunkts, die Uhrzeit „voll ca.“, eine kurze Notiz, Einträge in der Warteliste und Nachrichten in der Tauschbörse.',
-  dp2:'Nachrichten und Wartelisten-Einträge werden nach spätestens 36 Stunden gelöscht. Der Status eines Ladepunkts wird beim nächsten Eintrag überschrieben. Es gibt keine Historie und keine Auswertung, wer wann da war.',
-  dp3:'Die Daten liegen in Google Firebase (Rechenzentrum in der EU). Dein Name und deine Sprache werden auf deinem Gerät gemerkt.',
-  dp4:'Freiwillig kannst du eine WhatsApp-Nummer hinterlegen, damit dich andere direkt anschreiben können. Sie ist für alle mit Zugangscode sichtbar und wird gelöscht, sobald du das Feld leerst und speicherst.',
-  close:'Schließen',s_name:'Name oder Kürzel',s_tel:'WhatsApp-Nummer (freiwillig)',s_telph:'z. B. 0664 1234567',
-  s_telhint:'Wenn du deine Nummer einträgst, sehen alle mit Zugangscode einen WhatsApp-Knopf bei deinen Plätzen und Nachrichten. Feld leeren und speichern löscht die Nummer wieder.',
-  s_until:'Voll ca. um',s_swap:'Tausch anbieten, sobald voll (Platz geht an die Warteliste)',
-  st_frei:'Frei',st_fertig:'Fertig – abhängen',st_laedt:'Lädt',st_voll:'Voll – Tausch',st_block:'Blockiert',st_defekt:'Defekt',
-  stale:'Älter als 14 h',fullAt:t=>'voll ca. '+t,since:t=>'seit '+t,swapPossible:'Tausch möglich',pillar:n=>n===6?'R&D':'Säule '+n,rd1:'R&D-Ladestation · anderer Parkplatz',rd2:'2 Stellplätze · fixe Ladekabel',rdOff:'bis auf Weiteres',spot:l=>'Platz '+l,
-  hFree:(n,t)=>n+' von '+t+' Ladepunkten frei',hSwap:n=>'Alles belegt – '+n+'× Tausch möglich',hFull:'Alle Ladepunkte belegt',
-  anywhere:'egal wo',leave:'Austragen',remove:'Entfernen',qEmpty:'Niemand wartet gerade.',fEmpty:'Noch keine Nachrichten.',
-  just:'gerade',minAgo:m=>'vor '+m+' min',hAgo:h=>'vor '+h+' h',me:n=>'Ich: '+n,setName:'Name setzen',yourName:'Dein Name',
-  needName:'Bitte zuerst Namen setzen',save:'Speichern',release:'Platz freigeben',reportDef:'Defekt melden & Mail an Technik',
-  freeNow:'Frei – sofort freigeben',note:'Notiz',notePh:'z. B. bin bis 14 Uhr im Labor',defQ:'Was ist kaputt?',defPh:'z. B. lädt nicht, Fehler-LED rot, Steckdose locker',
-  waTo:n=>'WhatsApp an '+n,owner:'Besitzer',
-  waSlot:(n,l)=>'Hi '+n+', wegen Ladeplatz '+l+': ',waQueue:n=>'Hi '+n+', wegen der Ladeplatz-Warteliste: ',waMsg:n=>'Hi '+n+', wegen deiner Nachricht in der Ladeplatz-App: ',
-  noConn:'Keine Verbindung – nichts gespeichert',noPerm:'Keine Berechtigung – Zugangscode prüfen',saveFail:'Speichern fehlgeschlagen',
-  telBad:'Nummer ungültig',telSaved:'Nummer gespeichert',telDel:'Nummer gelöscht',nameReq:'Bitte Namen eintragen',
-  saved:l=>'Platz '+l+' gespeichert',savedDeq:l=>'Platz '+l+' gespeichert – aus Warteliste ausgetragen',
-  onsiteReq:'Anstellen erst, wenn du am Gelände bist',already:'Du stehst schon auf der Liste',joined:n=>'Eingetragen'+(n?' für Säule '+n:''),egal:'Egal',
-  quick:['Wer ist bald voll? Würde tauschen.','Ich bin voll, kann meinen Platz abgeben.','Verbrenner blockiert einen Ladeplatz.','Ich hole mein Auto in 10 min.'],
-  live:'Live · aktualisiert sich automatisch',cDenied:'Kein Zugriff – Zugangscode wurde geändert? Seite neu laden.',cErr:'Verbindungsfehler – Seite neu laden.',
-  cGate:'Zugangscode nötig',cConn:'Verbinde …',wrongCode:'Falscher Code',retry:'Fehler – bitte nochmal',cNone:'Keine Verbindung. Internet prüfen und neu laden.',
-  cAuth:'Anmeldung fehlgeschlagen – ist „Anonym“ in Firebase aktiviert?',cCfg:'Firebase-Konfiguration fehlt (firebase-config.js).',
-  mFull:(n,l,x)=>n+' ist auf '+l+' voll geladen – wer übernimmt den Platz?'+(x?' ('+x+')':''),
-  mFree:(l,fixed,nx)=>'Ladepunkt '+l+(fixed?' funktioniert wieder und':'')+' ist jetzt frei.'+(nx?' Als Nächstes laut Warteliste: '+nx+'.':''),
-  mDef:(l,x)=>'⚠️ Ladepunkt '+l+' ist defekt'+(x?': '+x:'')+'. Meldung an die Haustechnik ist erstellt.',
-
-  nt_h:'Hinweis:',nt:'Ab ca. März 2027 werden die Stellplätze direkt neben den Ladesäulen am Boden markiert. Diese Plätze dürfen dann nur während des Ladevorgangs belegt werden – nach dem Laden bitte umparken.',
-  helpBtn:'Hilfe',faq_h:'Hilfe & häufige Fragen',
-  faq:[
-   ['Wie funktioniert die App in 30 Sekunden?',['Jeder Ladepunkt hat eine Kachel. Du tippst auf deine Kachel und sagst, was gerade los ist: lädt, voll, frei, blockiert oder defekt. Alle anderen sehen das sofort.','Kein Platz frei? Dann stellst du dich auf die Warteliste. Wird etwas frei, steht in der Tauschbörse, wer als Nächstes dran ist.']],
-   ['Ich bin angekommen und will laden',[['Ist ein Ladepunkt frei (türkis): Kabel anstecken, Kachel antippen, „Lädt“ wählen.','Name und „Voll ca. um“ eintragen, z. B. 11:30. Speichern.','Ist alles belegt: unten bei der Warteliste deine Wunsch-Säule wählen (oder „Egal“), Häkchen „am Firmengelände“ setzen, „Ich möchte laden“ tippen.']]],
-   ['Mein Auto ist voll – was jetzt?',['Zur eingetragenen Uhrzeit wird deine Kachel automatisch orange („Fertig – abhängen“). Damit sehen alle, dass der Platz bald frei wird.',['Wenn du tauschen kannst: Kachel antippen → „Voll – Tausch“. In der Tauschbörse erscheint automatisch eine Meldung.','Sobald du abgesteckt oder umgeparkt hast: Kachel antippen → „Frei – sofort freigeben“. Fertig.']]],
-   ['Wie läuft ein Tausch ab?',['Wer voll ist, stellt auf „Voll – Tausch“. Wer wartet, meldet sich in der Tauschbörse oder direkt per WhatsApp-Knopf (falls die Person ihre Nummer hinterlegt hat). Ihr tauscht die Parkplätze, der Neue stellt die Kachel auf „Lädt“ mit seinem Namen.','Wer auf der Warteliste steht und einen Ladepunkt belegt, wird automatisch ausgetragen.']],
-   ['Regeln für die Warteliste',['Anstellen erst, wenn du am Firmengelände bist, nicht schon von zu Hause oder unterwegs. Die Reihenfolge ist nach Uhrzeit. Die Liste gilt nur für den aktuellen Tag. Wer nicht mehr wartet, trägt sich bitte selbst aus.']],
-   ['Was bedeuten die Farben?',['Türkis = frei · Blau = lädt · Gelb = voll, Tausch möglich · Orange = fertig, bitte abhängen · Rot = blockiert (z. B. Verbrenner) · Grau = Eintrag älter als 14 Stunden, Stand unklar · Grau gestreift = defekt.']],
-   ['Ein Verbrenner oder fremdes Auto steht am Ladeplatz',['Kachel antippen → „Blockiert“, optional eine Notiz (z. B. Kennzeichen-Hinweis oder Farbe). So fährt niemand umsonst hin.']],
-   ['Die Ladestation funktioniert nicht',[['Kachel antippen → „Defekt“.','Bei „Was ist kaputt?“ kurz beschreiben, z. B. „lädt nicht, LED rot“.','„Defekt melden & Mail an Technik“ tippen. Deine Mail-App öffnet sich mit fertiger Nachricht an die Haustechnik – nur noch auf Senden tippen.'],'Der Platz bleibt für alle als defekt markiert, bis ihn jemand wieder auf „Frei“ stellt.']],
-   ['Was ändert sich ab März 2027?',['Ab ca. März 2027 bekommen die Stellplätze direkt neben den Ladesäulen eine Bodenmarkierung. Diese Plätze dürfen dann nur zum Laden belegt werden. Wenn dein Auto voll ist, bitte umparken und den Ladepunkt in der App freigeben, damit der Nächste laden kann.']],
-   ['Was ist die R&D-Ladestation?',['Eine zusätzliche Station auf einem anderen Parkplatz mit 2 markierten Stellplätzen und fixen Ladekabeln (R1, R2). Sie ist derzeit außer Betrieb und als defekt markiert.']],
-   ['Wie lege ich die App auf den Startbildschirm?',['Android (Chrome): Menü ⋮ → „Zum Startbildschirm hinzufügen“. iPhone (Safari): Teilen-Symbol → „Zum Home-Bildschirm“. Danach öffnet sie sich wie eine normale App.']],
-   ['Wofür ist die WhatsApp-Nummer?',['Ganz freiwillig. Wenn du sie bei „Name setzen“ einträgst, können dich andere mit einem Tipp direkt anschreiben, z. B. für einen Tausch. Feld leeren und speichern löscht sie wieder.']],
-   ['Etwas stimmt nicht oder ich habe eine Idee',['Melde dich bei der verantwortlichen Person (siehe Datenschutz unten) oder in der WhatsApp-Gruppe.']]
-  ],
-  ver:'Version'
-},
-en:{
-  lg_free:'Free',lg_chg:'Charging',lg_done:'Full – swap possible',lg_blk:'Blocked',lg_fin:'Done – please unplug',lg_unk:'Older than 14 h',lg_def:'Out of order',
-  gate_h:'Access code',gate_p:'You will find the code in the pinned message of the WhatsApp group. You only enter it once per device.',gate_b:'Unlock',
-  roof1:'Solar carport · Chargers 1–5',roof2:'2 × Type 2 each · bring your own cable',
-  help:'Each charger has 2 Type 2 sockets that can be reached from the 4–5 parking spaces around it with your own charging cable. Enter the charging point you are plugged into. Tap a spot to change its status. When the “full at” time is reached, the spot turns orange. Entries older than 14 hours are shown in grey until someone updates them.',
-  q_h:'Waiting list',q_pref:'Preferred charger (where you are parked):',q_onsite:'I am already on the company premises (only queue up once you have arrived)',q_join:'I want to charge',
-  f_h:'Swap board',f_ph:'Message to everyone …',f_send:'Send',
-  ft_b:'Private initiative by colleagues.',ft_s:'Not a service or facility of the employer.',dp_h:'Privacy',dp_resp:'Responsible:',
-  dp1:'Only what you enter yourself is stored: your name or initials, the status of a charging point, the “full at” time, a short note, waiting list entries and messages on the swap board.',
-  dp2:'Messages and waiting list entries are deleted after 36 hours at the latest. The status of a charging point is overwritten by the next entry. There is no history and no record of who was there when.',
-  dp3:'The data is stored in Google Firebase (data centre in the EU). Your name and language are remembered on your device.',
-  dp4:'You can optionally add a WhatsApp number so others can message you directly. It is visible to everyone with the access code and is deleted as soon as you clear the field and save.',
-  close:'Close',s_name:'Name or initials',s_tel:'WhatsApp number (optional)',s_telph:'e.g. +43 664 1234567',
-  s_telhint:'If you add your number, everyone with the access code sees a WhatsApp button next to your spots and messages. Clear the field and save to delete it.',
-  s_until:'Full at about',s_swap:'Offer a swap once full (spot goes to the waiting list)',
-  st_frei:'Free',st_fertig:'Done – unplug',st_laedt:'Charging',st_voll:'Full – swap',st_block:'Blocked',st_defekt:'Out of order',
-  stale:'Older than 14 h',fullAt:t=>'full at ~'+t,since:t=>'since '+t,swapPossible:'Swap possible',pillar:n=>n===6?'R&D':'Charger '+n,rd1:'R&D charger · other car park',rd2:'2 marked spaces · fixed cables',rdOff:'until further notice',spot:l=>'Spot '+l,
-  hFree:(n,t)=>n+' of '+t+' charging points free',hSwap:n=>'All taken – '+n+'× swap possible',hFull:'All charging points taken',
-  anywhere:'any',leave:'Leave',remove:'Remove',qEmpty:'Nobody is waiting right now.',fEmpty:'No messages yet.',
-  just:'just now',minAgo:m=>m+' min ago',hAgo:h=>h+' h ago',me:n=>'Me: '+n,setName:'Set name',yourName:'Your name',
-  needName:'Please set your name first',save:'Save',release:'Release spot',reportDef:'Report fault & email maintenance',
-  freeNow:'Free – release now',note:'Note',notePh:'e.g. in the lab until 2 pm',defQ:'What is broken?',defPh:'e.g. not charging, red error LED, loose socket',
-  waTo:n=>'WhatsApp '+n,owner:'owner',
-  waSlot:(n,l)=>'Hi '+n+', about charging spot '+l+': ',waQueue:n=>'Hi '+n+', about the charging waiting list: ',waMsg:n=>'Hi '+n+', about your message in the charging app: ',
-  noConn:'No connection – nothing saved',noPerm:'No permission – check the access code',saveFail:'Saving failed',
-  telBad:'Invalid number',telSaved:'Number saved',telDel:'Number deleted',nameReq:'Please enter a name',
-  saved:l=>'Spot '+l+' saved',savedDeq:l=>'Spot '+l+' saved – removed from waiting list',
-  onsiteReq:'Only queue up once you are on site',already:'You are already on the list',joined:n=>'Added'+(n?' for charger '+n:''),egal:'Any',
-  quick:['Who is full soon? Happy to swap.','I am full and can give up my spot.','A combustion car is blocking a charging spot.','I will move my car in 10 min.'],
-  live:'Live · updates automatically',cDenied:'No access – access code changed? Reload the page.',cErr:'Connection error – reload the page.',
-  cGate:'Access code required',cConn:'Connecting …',wrongCode:'Wrong code',retry:'Error – please try again',cNone:'No connection. Check your internet and reload.',
-  cAuth:'Sign-in failed – is “Anonymous” enabled in Firebase?',cCfg:'Firebase configuration missing (firebase-config.js).',
-  mFull:(n,l,x)=>n+' is fully charged on '+l+' – who wants the spot?'+(x?' ('+x+')':''),
-  mFree:(l,fixed,nx)=>'Charging point '+l+(fixed?' is working again and':'')+' is free now.'+(nx?' Next on the waiting list: '+nx+'.':''),
-  mDef:(l,x)=>'⚠️ Charging point '+l+' is out of order'+(x?': '+x:'')+'. A report to maintenance has been created.',
-
-  nt_h:'Note:',nt:'From around March 2027, the parking spaces directly next to the chargers will be marked on the ground. These spaces may then only be used while charging – please move your car once charging is done.',
-  helpBtn:'Help',faq_h:'Help & FAQ',
-  faq:[
-   ['How does the app work in 30 seconds?',['Every charging point has a tile. Tap your tile and say what is going on: charging, full, free, blocked or out of order. Everyone else sees it instantly.','No spot free? Join the waiting list. When something frees up, the swap board shows who is next.']],
-   ['I have arrived and want to charge',[['If a charging point is free (turquoise): plug in, tap the tile, choose “Charging”.','Enter your name and “Full at about”, e.g. 11:30. Save.','If everything is taken: in the waiting list choose your preferred charger (or “Any”), tick “on the company premises”, tap “I want to charge”.']]],
-   ['My car is full – what now?',['At the time you entered, your tile automatically turns orange (“Done – unplug”), so everyone can see the spot will be free soon.',['If you can swap: tap the tile → “Full – swap”. A message appears on the swap board automatically.','As soon as you have unplugged or moved your car: tap the tile → “Free – release now”. Done.']]],
-   ['How does a swap work?',['Whoever is full sets “Full – swap”. Whoever is waiting replies on the swap board or directly via the WhatsApp button (if that person added their number). You swap parking spaces and the new person sets the tile to “Charging” with their name.','If you are on the waiting list and take a charging point, you are removed from the list automatically.']],
-   ['Waiting list rules',['Only queue up once you are on the company premises, not from home or on the way. The order is by time. The list only applies to the current day. If you are no longer waiting, please remove yourself.']],
-   ['What do the colours mean?',['Turquoise = free · Blue = charging · Yellow = full, swap possible · Orange = done, please unplug · Red = blocked (e.g. combustion car) · Grey = entry older than 14 hours, status unclear · Grey stripes = out of order.']],
-   ['A combustion car or other vehicle is blocking a spot',['Tap the tile → “Blocked”, optionally add a note (e.g. colour of the car). That way nobody drives there for nothing.']],
-   ['The charger is not working',[['Tap the tile → “Out of order”.','Under “What is broken?” describe it briefly, e.g. “not charging, red LED”.','Tap “Report fault & email maintenance”. Your mail app opens with a ready-made message to maintenance (in German) – just tap Send.'],'The spot stays marked as out of order for everyone until someone sets it back to “Free”.']],
-   ['What changes from March 2027?',['From around March 2027, the parking spaces directly next to the chargers will get floor markings. These spaces may then only be used for charging. Once your car is full, please move it and release the charging point in the app so the next person can charge.']],
-   ['What is the R&D charger?',['An additional charger in another car park with 2 marked spaces and fixed charging cables (R1, R2). It is currently out of service and marked as out of order.']],
-   ['How do I add the app to my home screen?',['Android (Chrome): menu ⋮ → “Add to Home screen”. iPhone (Safari): Share icon → “Add to Home Screen”. It then opens like a normal app.']],
-   ['What is the WhatsApp number for?',['Completely optional. If you enter it under “Set name”, others can message you directly with one tap, e.g. for a swap. Clear the field and save to delete it.']],
-   ['Something is wrong or I have an idea',['Contact the responsible person (see Privacy below) or write in the WhatsApp group.']]
-  ],
-  ver:'Version'
-}};
-let lang='de';try{lang=localStorage.getItem('evlang')||((navigator.language||'de').toLowerCase().startsWith('de')?'de':'en')}catch(e){}
-if(!L[lang])lang='de';
-const T=(k,...a)=>{const v=L[lang][k]??L.de[k];return typeof v==='function'?v(...a):v};
-const LOC=()=>lang==='de'?'de-AT':'en-GB';
+/* ---------- Sprache ---------- */
+const fmt=(v,a)=>typeof v==='string'?v.replace(/\{(\d)\}/g,(m,i)=>a[i]??''):v;
+const pickLang=()=>{for(const l of (navigator.languages||[navigator.language||'de'])){const c=String(l).toLowerCase().slice(0,2);if(c==='bs')return 'sr';if(I18N[c])return c}return 'de'};
+let lang='de';try{lang=localStorage.getItem('evlang')||pickLang()}catch(e){lang=pickLang()}
+if(!I18N[lang])lang='de';
+const TL=(l,k,...a)=>fmt(I18N[l]?.[k]??I18N.en[k]??I18N.de[k]??k,a);
+const T=(k,...a)=>TL(lang,k,...a);
+const P=n=>+n===6?'R&D':T('pillar',n);
+const LOC=()=>({de:'de-AT',en:'en-GB',tr:'tr-TR',sr:'sr-Latn-RS',hr:'hr-HR',uk:'uk-UA',ja:'ja-JP',zh:'zh-CN'}[lang]||'de-AT');
+$('#langsel').innerHTML=LANGS.map(([c,n])=>'<option value="'+c+'">'+esc(n)+'</option>').join('');
 function applyLang(){
-  $('#html').lang=lang;
+  document.documentElement.lang=(LANGS.find(x=>x[0]===lang)||[,,'de'])[2];
+  $('#langsel').value=lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=T(e.dataset.tp));
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.ta)));
-  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
   $('#quick').innerHTML=T('quick').map((q,i)=>'<button type="button" data-k="'+i+'">'+esc(q)+'</button>').join('');
   const open=[...document.querySelectorAll('#faql details')].map(d=>d.open);
   $('#faql').innerHTML=T('faq').map(([q,a],i)=>'<details'+(open[i]?' open':'')+'><summary>'+esc(q)+'</summary><div class="a">'+a.map(x=>Array.isArray(x)?'<ol>'+x.map(li=>'<li>'+esc(li)+'</li>').join('')+'</ol>':'<p>'+esc(x)+'</p>').join('')+'</div></details>').join('');
-  drawQst();
-  if(!$('#app').hidden)drawAll();else drawWho();
+  drawQst();drawNotices();drawWho();$('#conn').textContent=T(connKey);
+  if(!$('#app').hidden){drawLot();drawQueue();drawFeed()}
   if(cur)openSheet(cur);
+  if(isAdmin)drawAdmin();
 }
 
 /* ---------- Daten & Zustand ---------- */
@@ -365,11 +304,15 @@ const PTS=[];for(let s=1;s<=5;s++)for(const p of[1,2])PTS.push({id:'s'+s+'-'+p,l
 // R&D-Ladestation (anderer Parkplatz, 2 fixe Kabel): ohne Eintrag gilt sie als defekt, bis jemand sie auf „Frei“ stellt
 PTS.push({id:'r-1',label:'R1',st:6,def:'defekt'},{id:'r-2',label:'R2',st:6,def:'defekt'});
 const MAXAGE=36*36e5;
-let slots={},queue=[],msgs=[],profiles={},db=null,uid=null,cur=null,pick='frei',purged=new Set(),qst=0;
+// Vorschlag für den ersten Hinweis (wird im Admin-Bereich vorausgefüllt, solange es keine Hinweise gibt)
+const SEED={de:'Ab ca. März 2027 werden die Stellplätze direkt neben den Ladesäulen am Boden markiert. Diese Plätze dürfen dann nur während des Ladevorgangs belegt werden – nach dem Laden bitte umparken.',
+  en:'From around March 2027, the parking spaces directly next to the chargers will be marked on the ground. These spaces may then only be used while charging – please move your car once charging is done.'};
+let slots={},queue=[],msgs=[],profiles={},notices=[],bannedList=[],cfg={},db=null,uid=null,cur=null,pick='frei',purged=new Set(),qst=0,isAdmin=false,editId=null,noticesLoaded=false,banUnsub=null,connKey='cConn';
 let me='',tel='';try{me=localStorage.getItem('evname')||'';tel=localStorage.getItem('evtel')||''}catch(e){}
 const normTel=v=>{let d=String(v||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='43'+d.slice(1);return d.replace(/\D/g,'').slice(0,15)};
 const waOf=(u,text)=>{const t=u&&u!==uid&&profiles[u]&&profiles[u].tel;return t&&/^\d{8,15}$/.test(t)?'https://wa.me/'+t+'?text='+encodeURIComponent(text):''};
 const waBtn=(u,name,text)=>{const h=waOf(u,text);return h?'<a class="wa" href="'+esc(h)+'" target="_blank" rel="noopener" aria-label="'+esc(T('waTo',name))+'">WhatsApp</a>':''};
+const modBtns=(u,name,msgId)=>isAdmin?(u&&u!==uid?'<button type="button" class="mod" data-ban="'+esc(u)+'" data-bn="'+esc(name)+'">'+esc(T('ban'))+'</button>':'')+(msgId?'<button type="button" class="mod" data-delm="'+esc(msgId)+'">'+esc(T('del'))+'</button>':''):'';
 
 document.title=SITE.title;$('#contact').textContent=SITE.contact;
 const day=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -378,28 +321,36 @@ const hm=ms=>new Date(ms).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-dig
 const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?T('just'):m<60?T('minAgo',m):T('hAgo',Math.floor(m/60))};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)};
+const setConn=k=>{connKey=k;$('#conn').textContent=T(k)};
 const endOf=d=>{if(!d.until||!/^\d\d:\d\d$/.test(d.until))return 0;const t=new Date(d.at);const[h,m]=d.until.split(':').map(Number);t.setHours(h,m,0,0);if(t.getTime()<d.at-6e5)t.setDate(t.getDate()+1);return t.getTime()};
 const state=id=>{const d=slots[id];if(!d||!d.status){const p=PTS.find(x=>x.id===id);if(p&&p.def)return{status:p.def,note:T('rdOff'),auto:1};return{status:'frei'}}if(d.status==='frei')return{status:'frei'};const o={...d,stale:d.status!=='defekt'&&Date.now()-(d.at||0)>14*36e5};if(o.status==='laedt'){const e=endOf(d);if(e&&Date.now()>=e){o.status='fertig';o.done=e}}return o};
-const msgText=x=>lang==='en'&&x.en?x.en:x.text;
+
+// Automatische Meldungen: gespeichert als Baustein (k) + Werte (a), jedes Handy setzt den Text in seiner Sprache zusammen
+const MSG={
+  full:(l,a)=>TL(l,'mFull',a[1],a[0])+(a[2]?' ('+a[2]+')':''),
+  free:(l,a)=>TL(l,'mFree',a[0])+(a[1]?' '+TL(l,'mNext',a[1]):''),
+  fixed:(l,a)=>TL(l,'mFixed',a[0])+(a[1]?' '+TL(l,'mNext',a[1]):''),
+  def:(l,a)=>TL(l,'mDef',a[0])+(a[1]?' – '+a[1]:'')
+};
+const msgText=x=>x.k&&MSG[x.k]&&Array.isArray(x.a)?MSG[x.k](lang,x.a):lang==='de'?x.text:(x.en||x.text);
 
 /* ---------- Anzeige ---------- */
 function tile(p){
   const s=state(p.id),k=ST[s.status]||ST.frei,lbl=T('st_'+(ST[s.status]?s.status:'frei'));
   const c=s.stale?'var(--unk)':k.c,dark=s.stale||k.dark;
-  let h='<b>'+esc(p.label)+'</b><span class="t">'+(s.stale?T('stale'):lbl)+'</span>';
+  let h='<b>'+esc(p.label)+'</b><span class="t">'+esc(s.stale?T('stale'):lbl)+'</span>';
   if(s.status!=='frei'){
     if(s.name)h+='<span class="n">'+esc(s.name)+'</span>';
     if(s.status==='laedt'&&s.until)h+='<span class="t">'+esc(T('fullAt',s.until))+'</span>';
-    if(s.status==='fertig')h+='<span class="t">'+T('since',hm(s.done))+'</span>';
-    if(s.status==='defekt'){if(s.note)h+='<span class="t">'+esc(s.note)+'</span>';if(!s.auto)h+='<span class="t">'+T('since',new Date(s.at).toLocaleDateString(LOC()))+'</span>'}
-    else if(s.status==='voll'||s.swap)h+='<span class="swap">'+T('swapPossible')+'</span>';
+    if(s.status==='fertig')h+='<span class="t">'+esc(T('since',hm(s.done)))+'</span>';
+    if(s.status==='defekt'){if(s.note)h+='<span class="t">'+esc(s.note)+'</span>';if(!s.auto)h+='<span class="t">'+esc(T('since',new Date(s.at).toLocaleDateString(LOC())))+'</span>'}
+    else if(s.status==='voll'||s.swap)h+='<span class="swap">'+esc(T('swapPossible'))+'</span>';
   }
   return '<button type="button" class="pt'+(dark?' dark':'')+(s.stale?' stale':'')+(s.status==='defekt'&&!s.stale?' def':'')+'" style="--c:'+c+'" data-id="'+p.id+'" aria-label="'+esc(T('spot',p.label)+': '+lbl)+'">'+h+'</button>';
 }
 function drawLot(){
-  let h='';for(let s=1;s<=5;s++)h+='<div class="stn"><h3>'+T('pillar',s)+'</h3>'+PTS.filter(p=>p.st===s).map(tile).join('')+'</div>';
-  $('#rd').innerHTML=PTS.filter(p=>p.st===6).map(tile).join('');
-  $('#row').innerHTML=h;
+  let h='';for(let s=1;s<=5;s++)h+='<div class="stn"><h3>'+esc(P(s))+'</h3>'+PTS.filter(p=>p.st===s).map(tile).join('')+'</div>';
+  $('#row').innerHTML=h;$('#rd').innerHTML=PTS.filter(p=>p.st===6).map(tile).join('');
   const live=PTS.map(p=>state(p.id)).filter(s=>!s.stale);
   const free=PTS.filter(p=>{const s=state(p.id);return s.status==='frei'||s.stale}).length;
   const swap=live.filter(s=>s.status==='voll'||s.status==='fertig'||(s.status==='laedt'&&s.swap)).length;
@@ -407,15 +358,21 @@ function drawLot(){
 }
 function drawQueue(){
   const q=[...queue].filter(x=>day(x.at)===today()).sort((a,b)=>a.at-b.at);
-  $('#queue').innerHTML=q.length?q.map((x,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(x.name)+(x.st?'<span class="tag">'+esc(T('pillar',x.st))+'</span>':'')+'<br><span class="small">'+T('since',hm(x.at))+(x.st?'':' · '+T('anywhere'))+'</span></span>'+waBtn(x.uid,x.name,T('waQueue',x.name))+'<button type="button" data-q="'+esc(x.id)+'">'+(x.uid===uid?T('leave'):T('remove'))+'</button></li>').join(''):'<li class="empty" style="background:none">'+T('qEmpty')+'</li>';
+  $('#queue').innerHTML=q.length?q.map((x,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(x.name)+(x.st?'<span class="tag">'+esc(P(x.st))+'</span>':'')+'<br><span class="small">'+esc(T('since',hm(x.at)))+(x.st?'':' · '+esc(T('anywhere')))+'</span></span>'+waBtn(x.uid,x.name,T('waQueue',x.name))+modBtns(x.uid,x.name)+'<button type="button" data-q="'+esc(x.id)+'">'+esc(x.uid===uid?T('leave'):T('remove'))+'</button></li>').join(''):'<li class="empty" style="background:none">'+esc(T('qEmpty'))+'</li>';
 }
 function drawFeed(){
   const m=[...msgs].filter(x=>Date.now()-x.at<MAXAGE).sort((a,b)=>b.at-a.at);
-  $('#feed').innerHTML=m.length?m.map(x=>'<li'+(x.swap?' class="swap"':'')+'><div class="meta"><span class="who"><b>'+esc(x.name)+'</b>'+waBtn(x.uid,x.name,T('waMsg',x.name))+'</span><span>'+ago(x.at)+'</span></div><p>'+esc(msgText(x))+'</p></li>').join(''):'<li class="empty" style="background:none">'+T('fEmpty')+'</li>';
+  $('#feed').innerHTML=m.length?m.map(x=>'<li'+(x.swap?' class="swap"':'')+'><div class="meta"><span class="who"><b>'+esc(x.name)+'</b>'+waBtn(x.uid,x.name,T('waMsg',x.name))+modBtns(x.uid,x.name,x.id)+'</span><span>'+esc(ago(x.at))+'</span></div><p>'+esc(msgText(x))+'</p></li>').join(''):'<li class="empty" style="background:none">'+esc(T('fEmpty'))+'</li>';
+}
+const noticeText=n=>lang==='de'?n.de:(n.en||n.de);
+function drawNotices(){
+  const n=[...notices].sort((a,b)=>b.at-a.at);
+  $('#notices').innerHTML=n.map(x=>'<div class="notice"><b>'+esc(T('info'))+':</b> <p>'+esc(noticeText(x))+'</p></div>').join('');
+  const w=$('#wajoin');if(cfg.wa&&/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(cfg.wa)){w.href=cfg.wa;w.hidden=false}else w.hidden=true;
 }
 function drawWho(){$('#who').textContent=me?T('me',me):T('setName')}
-function drawAll(){drawLot();drawQueue();drawFeed();drawWho()}
-function drawQst(){$('#qst').innerHTML=[0,1,2,3,4,5,6].map(n=>'<button type="button" data-qs="'+n+'" aria-pressed="'+(qst===n)+'">'+(n?T('pillar',n):T('egal'))+'</button>').join('')}
+function drawAll(){drawLot();drawQueue();drawFeed();drawWho();drawNotices()}
+function drawQst(){$('#qst').innerHTML=[0,1,2,3,4,5,6].map(n=>'<button type="button" data-qs="'+n+'" aria-pressed="'+(qst===n)+'">'+esc(n?P(n):T('egal'))+'</button>').join('')}
 
 function setName(n){me=n.trim().slice(0,40);try{localStorage.setItem('evname',me)}catch(e){}drawWho()}
 function ensureName(){if(me)return true;openSheet({id:'__name'});toast(T('needName'));return false}
@@ -425,20 +382,21 @@ function openSheet(p){
   cur=p;const isName=p.id==='__name';
   $('#sh').textContent=isName?T('yourName'):T('spot',p.label);
   $('#sts').hidden=isName;document.querySelectorAll('.slotonly').forEach(e=>e.hidden=isName);document.querySelectorAll('.nameonly').forEach(e=>e.hidden=!isName);
-  const wa=$('#wa');wa.hidden=true;
+  const wa=$('#wa');wa.hidden=true;$('#sban').innerHTML='';
   if(isName){if(!reopen){$('#fn').value=me;$('#fp').value=tel}$('#more').hidden=false;$('#save').textContent=T('save')}
   else{
     const s=state(p.id),old=s.stale||s.status==='frei';
     if(!reopen){pick=s.stale?'frei':s.status==='fertig'?'laedt':s.status;
-      $('#fn').value=old?me:(s.name||'');$('#ft').value=old?'':(s.until||'');$('#fs').checked=!old&&!!s.swap;$('#fo').value=old?'':(s.note||'')}
+      $('#fn').value=old?me:(s.auto?'':(s.name||''));$('#ft').value=old?'':(s.until||'');$('#fs').checked=!old&&!!s.swap;$('#fo').value=old?'':(s.note||'')}
     drawSts();
     const h=!old&&s.status!=='block'&&waOf(s.uid,T('waSlot',s.name||'',p.label));
     if(h){wa.href=h;wa.textContent=T('waTo',s.name||T('owner'));wa.hidden=false}
+    if(!old)$('#sban').innerHTML=modBtns(s.uid,s.name||'?');
   }
   $('#ov').classList.add('on');if(!reopen)setTimeout(()=>$('#fn').focus(),50);
 }
 function drawSts(){
-  $('#sts').innerHTML=Object.entries(ST).filter(([k,v])=>!v.hide).map(([k,v])=>'<button type="button" data-s="'+k+'" class="'+(v.dark?'dark':'')+'" style="--c:'+v.c+'" aria-pressed="'+(pick===k)+'">'+T('st_'+k)+'</button>').join('');
+  $('#sts').innerHTML=Object.entries(ST).filter(([k,v])=>!v.hide).map(([k,v])=>'<button type="button" data-s="'+k+'" class="'+(v.dark?'dark':'')+'" style="--c:'+v.c+'" aria-pressed="'+(pick===k)+'">'+esc(T('st_'+k))+'</button>').join('');
   const fr=pick==='frei',df=pick==='defekt';
   $('#more').hidden=fr;$('#save').textContent=fr?T('release'):df?T('reportDef'):T('save');
   document.querySelectorAll('.chgonly').forEach(e=>e.hidden=df||pick==='block');
@@ -453,12 +411,11 @@ async function write(path,data){
   try{data===null?await deleteDoc(doc(db,path)):await setDoc(doc(db,path),data);return true}
   catch(e){toast(e.code==='permission-denied'?T('noPerm'):T('saveFail'));console.error(e);return false}
 }
-// k = Textbaustein für automatische Meldungen: wird auf Deutsch und Englisch gespeichert
-async function post(text,swap,k,...a){
+async function post(text,swap,k,a){
   if(!ensureName())return false;
-  const de=(k?L.de[k](...a):text).trim().slice(0,280);if(!de)return false;
-  const d={name:me,text:de,at:Date.now(),swap:!!swap,uid};
-  if(k)d.en=L.en[k](...a).slice(0,280);
+  const d={name:me,at:Date.now(),swap:!!swap,uid};
+  if(k){a=a.map(x=>String(x??'').slice(0,120));d.k=k;d.a=a;d.text=MSG[k]('de',a).slice(0,280);d.en=MSG[k]('en',a).slice(0,280)}
+  else{d.text=String(text||'').trim().slice(0,280);if(!d.text)return false}
   return write('msgs/'+rid(),d);
 }
 async function save(){
@@ -477,11 +434,11 @@ async function save(){
   const p=cur,name=$('#fn').value.trim().slice(0,40);
   if(pick!=='frei'&&pick!=='block'&&!name){toast(T('nameReq'));return}
   if(pick==='defekt'){ // Mail an die Haustechnik bleibt immer Deutsch
-    const n=new Date(),note=$('#fo').value.trim();
-    const body=['Hallo Haustechnik,','',''+(p.st===6?'an der R&D-Ladestation':'am Solar-Carport (Mitarbeiterparkplatz)')+' ist folgender Ladepunkt defekt:','',
-      'Ladesäule: '+(p.st===6?'R&D-Ladestation (anderer Parkplatz)':p.st),'Ladepunkt: '+p.label+(p.st===6?' (fixes Ladekabel)':' (Typ 2)'),'Festgestellt: '+n.toLocaleDateString('de-AT')+', '+n.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),
+    const n=new Date(),note=$('#fo').value.trim(),rd=p.st===6;
+    const body=['Hallo Haustechnik,','',(rd?'an der R&D-Ladestation':'am Solar-Carport (Mitarbeiterparkplatz)')+' ist folgender Ladepunkt defekt:','',
+      'Ladesäule: '+(rd?'R&D-Ladestation (anderer Parkplatz)':p.st),'Ladepunkt: '+p.label+(rd?' (fixes Ladekabel)':' (Typ 2)'),'Festgestellt: '+n.toLocaleDateString('de-AT')+', '+n.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),
       'Bemerkung: '+(note||'–'),'','Gemeldet von: '+name,'','Danke und liebe Grüße','','(Meldung erstellt über die EV-Ladeplatz-App der Kolleg:innen)'].join('\r\n');
-    location.href='mailto:'+TECH+'?subject='+encodeURIComponent((p.st===6?'R&D-Ladestation':'Ladesäule '+p.st)+' (Ladepunkt '+p.label+') defekt')+'&body='+encodeURIComponent(body);
+    location.href='mailto:'+TECH+'?subject='+encodeURIComponent((rd?'R&D-Ladestation':'Ladesäule '+p.st)+' (Ladepunkt '+p.label+') defekt')+'&body='+encodeURIComponent(body);
   }
   if(name&&!me)setName(name);
   const before=state(p.id),was=before.stale?'frei':before.status;
@@ -491,12 +448,12 @@ async function save(){
   if(!await write('slots/'+p.id,d))return;
   toast(T('saved',p.label));
   if(pick==='laedt'||pick==='voll'){const mine=queue.filter(x=>x.uid===uid);for(const x of mine)write('queue/'+x.id,null);if(mine.length)toast(T('savedDeq',p.label))}
-  if(pick==='voll'&&was!=='voll')post('',true,'mFull',name||me,p.label,d.note);
+  if(pick==='voll'&&was!=='voll')post('',true,'full',[p.label,name||me,d.note]);
   else if(pick==='frei'&&was!=='frei'){
     const nx=[...queue].filter(x=>day(x.at)===today()&&(!x.st||x.st===p.st)).sort((a,b)=>a.at-b.at)[0];
-    post('',true,'mFree',p.label,was==='defekt',nx?nx.name:'');
+    post('',true,was==='defekt'?'fixed':'free',[p.label,nx?nx.name:'']);
   }
-  else if(pick==='defekt'&&was!=='defekt')post('',false,'mDef',p.label,d.note);
+  else if(pick==='defekt'&&was!=='defekt')post('',false,'def',[p.label,d.note]);
 }
 function purgeOld(list,col){
   for(const x of list){
@@ -504,34 +461,79 @@ function purgeOld(list,col){
   }
 }
 
+/* ---------- Admin ---------- */
+const appUrl=()=>location.href.split('#')[0].split('?')[0];
+function drawAdmin(){
+  $('#admgate').hidden=isAdmin;$('#admpanel').hidden=!isAdmin;
+  if(!isAdmin)return;
+  const n=[...notices].sort((a,b)=>b.at-a.at);
+  $('#nlist').innerHTML=n.length?n.map(x=>{
+    const share='https://wa.me/?text='+encodeURIComponent('ℹ️ '+x.de+(x.en?'\n\n🇬🇧 '+x.en:'')+'\n\n'+appUrl());
+    return '<li><p>'+esc(x.de)+'</p>'+(x.en?'<p class="small">'+esc(x.en)+'</p>':'')+'<div class="row2"><button type="button" data-ned="'+esc(x.id)+'">'+esc(T('nt_edit'))+'</button><button type="button" data-ndel="'+esc(x.id)+'">'+esc(T('nt_del'))+'</button><a class="wa" href="'+esc(share)+'" target="_blank" rel="noopener">'+esc(T('nt_share'))+'</a></div></li>'}).join(''):'<li class="empty" style="background:none">'+esc(T('nt_none'))+'</li>';
+  $('#blist').innerHTML=bannedList.length?bannedList.map(b=>'<li style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+esc(b.name||'?')+'</b><br><span class="small">'+esc(new Date(b.at||0).toLocaleString(LOC()))+'</span></span><button type="button" data-unban="'+esc(b.id)+'">'+esc(T('unban'))+'</button></li>').join(''):'<li class="empty" style="background:none">'+esc(T('noBanned'))+'</li>';
+  if(noticesLoaded&&!editId&&!notices.length&&!$('#ntde').value&&!$('#nten').value){$('#ntde').value=SEED.de;$('#nten').value=SEED.en}
+  $('#walink').value=$('#walink').value||cfg.wa||'';
+}
+function becomeAdmin(){
+  isAdmin=true;drawAdmin();drawQueue();drawFeed();
+  if(!banUnsub)banUnsub=onSnapshot(collection(db,'banned'),s=>{bannedList=s.docs.map(d=>({id:d.id,...d.data()}));drawAdmin()},e=>console.error(e));
+}
+function resetNoticeForm(){editId=null;$('#ntde').value='';$('#nten').value='';$('#ntformh').textContent=T('nt_new');$('#ntcancel').hidden=true}
+$('#admbtn').onclick=()=>{if(!db||!uid){toast(T('noConn'));return}drawAdmin();$('#admov').classList.add('on');if(!isAdmin)setTimeout(()=>$('#admcode').focus(),50)};
+$('#admx').onclick=()=>$('#admov').classList.remove('on');
+$('#admov').onclick=e=>{if(e.target.id==='admov')$('#admov').classList.remove('on')};
+$('#admgate').onsubmit=async e=>{
+  e.preventDefault();const c=$('#admcode').value.trim();
+  if(!/^\d{6}$/.test(c)){toast(T('adm_wrong'));return}
+  try{await setDoc(doc(db,'admins/'+uid),{code:c,at:Date.now(),name:me||'?'});$('#admcode').value='';becomeAdmin();toast(T('adm_ok'))}
+  catch(err){toast(err.code==='permission-denied'?T('adm_wrong'):T('retry'));console.error(err)}
+};
+$('#admoff').onclick=async()=>{if(await write('admins/'+uid,null)){isAdmin=false;if(banUnsub){banUnsub();banUnsub=null}drawAdmin();drawQueue();drawFeed();$('#admov').classList.remove('on')}};
+$('#ntsave').onclick=async()=>{
+  const de=$('#ntde').value.trim().slice(0,600),en=$('#nten').value.trim().slice(0,600);if(!de)return;
+  if(await write('notices/'+(editId||rid()),{de,en,at:Date.now(),by:me||'?'})){toast(T('nt_saved'));resetNoticeForm();drawAdmin()}
+};
+$('#ntcancel').onclick=()=>{resetNoticeForm();drawAdmin()};
+$('#wasave').onclick=async()=>{
+  const v=$('#walink').value.trim(),m=v.match(/^https:\/\/chat\.whatsapp\.com\/([A-Za-z0-9]+)/);
+  if(v&&!m){toast(T('wa_bad'));return}
+  const wa=m?'https://chat.whatsapp.com/'+m[1]:'';
+  if(await write('config/main',{wa})){$('#walink').value=wa;toast(T('saved','WhatsApp'))}
+};
+
 /* ---------- Bedienung ---------- */
-document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-id],[data-s],[data-q],[data-lang]');if(!t)return;
-  if(t.dataset.lang){lang=t.dataset.lang;try{localStorage.setItem('evlang',lang)}catch(e){}applyLang()}
-  else if(t.dataset.id){const p=PTS.find(x=>x.id===t.dataset.id);if(p)openSheet(p)}
-  else if(t.dataset.s){pick=t.dataset.s;if(pick==='frei'){save();return}drawSts()}
-  else if(t.dataset.q)write('queue/'+t.dataset.q,null);
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-id],[data-s],[data-q],[data-ban],[data-delm],[data-ned],[data-ndel],[data-unban]');if(!t)return;
+  const d=t.dataset;
+  if(d.ban){if(confirm(T('banQ',d.bn||'?'))){await write('banned/'+d.ban,{name:String(d.bn||'?').slice(0,40),at:Date.now(),by:me||'?'});close()}}
+  else if(d.delm)write('msgs/'+d.delm,null);
+  else if(d.ned){const n=notices.find(x=>x.id===d.ned);if(n){editId=n.id;$('#ntde').value=n.de;$('#nten').value=n.en||'';$('#ntformh').textContent=T('nt_edit');$('#ntcancel').hidden=false;$('#ntde').focus()}}
+  else if(d.ndel){if(confirm(T('nt_del')+'?'))write('notices/'+d.ndel,null)}
+  else if(d.unban)write('banned/'+d.unban,null);
+  else if(d.id){const p=PTS.find(x=>x.id===d.id);if(p)openSheet(p)}
+  else if(d.s){pick=d.s;if(pick==='frei'){save();return}drawSts()}
+  else if(d.q)write('queue/'+d.q,null);
 });
+$('#langsel').onchange=e=>{lang=e.target.value;try{localStorage.setItem('evlang',lang)}catch(err){}applyLang()};
 $('#x').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-$('#save').onclick=save;$('#help').onclick=()=>{const f=$('#faq');f.scrollIntoView({behavior:'smooth'});const d=f.querySelector('details');if(d)d.open=true};$('#who').onclick=()=>openSheet({id:'__name'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();$('#admov').classList.remove('on')}});
+$('#save').onclick=save;$('#who').onclick=()=>openSheet({id:'__name'});
+$('#help').onclick=()=>{const f=$('#faq');f.scrollIntoView({behavior:'smooth'});const dd=f.querySelector('details');if(dd)dd.open=true};
 $('#qst').onclick=e=>{const b=e.target.closest('[data-qs]');if(b){qst=+b.dataset.qs;drawQst()}};
 $('#join').onclick=async()=>{
   if(!ensureName())return;
   if(!$('#onsite').checked){toast(T('onsiteReq'));return}
   if(queue.some(x=>x.uid===uid&&day(x.at)===today())){toast(T('already'));return}
-  if(await write('queue/'+rid(),{name:me,at:Date.now(),uid,st:qst})){$('#onsite').checked=false;toast(T('joined',qst))}
+  if(await write('queue/'+rid(),{name:me,at:Date.now(),uid,st:qst})){$('#onsite').checked=false;toast(qst?T('joinedSt',P(qst)):T('joined'))}
 };
 $('#sendf').onsubmit=async e=>{e.preventDefault();if(await post($('#msg').value))$('#msg').value=''};
 $('#quick').onclick=e=>{const b=e.target.closest('[data-k]');if(b){$('#msg').value=T('quick')[b.dataset.k];$('#msg').focus()}};
 setInterval(()=>{if(!$('#app').hidden){drawLot();drawQueue();drawFeed()}},60000);
-let connKey='cConn';const setConn=k=>{connKey=k;$('#conn').textContent=T(k)};
-applyLang();setConn('cConn');
-document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))$('#conn').textContent=T(connKey)});
+applyLang();
 
 /* ---------- Verbindung ---------- */
 function startLive(){
-  $('#gate').hidden=true;$('#app').hidden=false;drawAll();
+  $('#gate').hidden=true;$('#bannedv').hidden=true;$('#app').hidden=false;drawAll();
   const ok=()=>setConn('live');
   const err=e=>{console.error(e);setConn(e.code==='permission-denied'?'cDenied':'cErr')};
   const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
@@ -539,8 +541,12 @@ function startLive(){
   onSnapshot(collection(db,'profiles'),s=>{profiles={};for(const r of rows(s))profiles[r.id]=r;drawQueue();drawFeed()},err);
   onSnapshot(collection(db,'queue'),s=>{ok();queue=rows(s);purgeOld(queue,'queue');drawQueue()},err);
   onSnapshot(query(collection(db,'msgs'),orderBy('at','desc'),limit(60)),s=>{ok();msgs=rows(s);purgeOld(msgs,'msgs');drawFeed()},err);
+  onSnapshot(collection(db,'notices'),s=>{notices=rows(s);noticesLoaded=true;drawNotices();if(isAdmin)drawAdmin()},err);
+  onSnapshot(doc(db,'config/main'),s=>{cfg=s.exists()?s.data():{};drawNotices()},e=>console.error(e));
+  getDoc(doc(db,'admins/'+uid)).then(s=>{if(s.exists())becomeAdmin()}).catch(()=>{});
 }
 function showGate(){setConn('cGate');$('#gate').hidden=false;$('#app').hidden=true;setTimeout(()=>$('#code').focus(),50)}
+function showBanned(){setConn('cDenied');$('#bannedv').hidden=false;$('#gate').hidden=true;$('#app').hidden=true}
 $('#gatef').onsubmit=async e=>{
   e.preventDefault();
   try{await setDoc(doc(db,'members/'+uid),{code:$('#code').value.trim(),at:Date.now()});startLive()}
@@ -552,6 +558,7 @@ try{
   const timer=setTimeout(()=>setConn('cNone'),10000);
   onAuthStateChanged(auth,async u=>{
     if(!u)return;clearTimeout(timer);uid=u.uid;
+    try{if((await getDoc(doc(db,'banned/'+uid))).exists()){showBanned();return}}catch(e){}
     try{(await getDoc(doc(db,'members/'+uid))).exists()?startLive():showGate()}
     catch(e){showGate()}
   });

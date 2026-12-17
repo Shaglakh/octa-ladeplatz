@@ -67,10 +67,23 @@ Mitmachen geht nur mit dem Zugangscode aus der WhatsApp-Gruppe.
 - **Aufräumen:** Nachrichten und Wartelisten-Einträge älter als 36 h werden von der App automatisch gelöscht.
 - **Kosten:** Die Gratis-Grenzen (50.000 Lese- und 20.000 Schreibvorgänge pro Tag) reichen für ein paar Dutzend Leute locker.
 
+## Admin-Bereich (ab 2.0)
+
+- Unten auf der Seite **Admin** tippen und den 6-stelligen Admin-Code eingeben (einmal pro Gerät).
+- Den Admin-Code legst du in den Firestore-Regeln fest (`ADMINCODE_HIER`), nur in der Konsole, nie im Repo.
+- Admins können: Hinweise schreiben/bearbeiten/löschen und per WhatsApp teilen, den Link zur WhatsApp-Gruppe hinterlegen (nur für Mitglieder sichtbar), Nachrichten löschen, Nutzer sperren und entsperren.
+- **Admin-Rechte entziehen:** In Firestore → Daten das Dokument unter `admins` löschen. Allen entziehen: Sammlung `admins` löschen und Admin-Code ändern.
+- **Sperren hat Grenzen:** Wer sein Handy/Browser zurücksetzt, bekommt eine neue anonyme Kennung und kann mit dem Zugangscode wieder rein. Dann hilft nur: Zugangscode ändern und Sammlung `members` löschen.
+
+## Übersetzungen
+
+Alle Texte stehen in `i18n.js`. Kolleg:innen können Korrekturen direkt dort machen. `{0}`, `{1}` sind Platzhalter und müssen erhalten bleiben. Fehlt ein Text, wird Englisch angezeigt.
+
 ## Versionen
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 2.0 | 17.12.2026 | 8 Sprachen (neue Datei i18n.js), Admin-Bereich mit 6-stelligem Code, Hinweise bearbeiten, Nutzer sperren, WhatsApp-Gruppe/Teilen; neue Firestore-Regeln komplett |
 | 1.9 | 17.12.2026 | Hinweis Bodenmarkierungen ab ca. März 2027 (Banner + FAQ), keine Regel-Änderung |
 | 1.8 | 17.12.2026 | Hilfe-Knopf und FAQ (Deutsch/Englisch), keine Regel-Änderung |
 | 1.7 | 17.12.2026 | R&D-Ladestation (R1, R2, fixe Kabel, anderer Parkplatz), startet als defekt; Regeln: Ladepunkt-Liste + Warteliste um R&D erweitert |
@@ -89,6 +102,7 @@ Bei jeder Änderung die Zeile `id="ver"` in `index.html` und diese Tabelle anpas
 | Datei | Zweck |
 |---|---|
 | `index.html` | Die App |
+| `i18n.js` | Alle Texte in 8 Sprachen |
 | `firebase-config.js` | Firebase-Zugangsdaten und Kontakt |
 | `firestore.rules` | Vorlage für die Sicherheitsregeln (Code nur in der Konsole eintragen!) |
 | `manifest.webmanifest`, `icon.svg` | App-Icon für den Startbildschirm |

@@ -1,15 +1,25 @@
 rules_version = '2';
 
-// WICHTIG: Den echten Zugangscode NUR in der Firebase-Konsole eintragen,
+// Version 2.0
+// WICHTIG: Die echten Codes NUR in der Firebase-Konsole eintragen,
 // nicht in diese Datei im öffentlichen GitHub-Repo!
-// Ersetze unten ZUGANGSCODE_HIER durch euren Code (z. B. "Typ2-Carport-47").
+//   ZUGANGSCODE_HIER  → Zugangscode für alle (z. B. "Typ2-Carport-47")
+//   ADMINCODE_HIER    → 6-stelliger Admin-Code (z. B. "481593")
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    function banned() {
+      return exists(/databases/$(database)/documents/banned/$(request.auth.uid));
+    }
     function member() {
-      return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && !banned();
+    }
+    function admin() {
+      return member() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
     function txt(v, max) { return v is string && v.size() <= max; }
     // Zeitstempel darf max. 10 min von der Serverzeit abweichen
@@ -26,7 +36,45 @@ service cloud.firestore {
         && request.resource.data.code == 'ZUGANGSCODE_HIER';
     }
 
-    // 10 Ladepunkte: s1-1 … s5-2
+    // Admin-Freischaltung per 6-stelligem Code
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if member() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'at', 'name'])
+        && request.resource.data.code == 'ADMINCODE_HIER';
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Gesperrte Nutzer: nur Admins verwalten, jeder darf prüfen, ob er selbst gesperrt ist
+    match /banned/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['name', 'at', 'by'])
+        && txt(request.resource.data.name, 40) && txt(request.resource.data.by, 40);
+      allow delete: if admin();
+    }
+
+    // Hinweise (nur Admins schreiben)
+    match /notices/{id} {
+      allow read: if member();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['de', 'en', 'at', 'by'])
+        && txt(request.resource.data.de, 600) && request.resource.data.de.size() > 0
+        && txt(request.resource.data.en, 600) && txt(request.resource.data.by, 40)
+        && fresh(request.resource.data.at);
+      allow delete: if admin();
+    }
+
+    // Einstellungen, z. B. Link zur WhatsApp-Gruppe (nur für Mitglieder lesbar)
+    match /config/{id} {
+      allow read: if member();
+      allow write: if admin() && id == 'main'
+        && request.resource.data.keys().hasOnly(['wa'])
+        && request.resource.data.wa.matches('^(https://chat[.]whatsapp[.]com/[A-Za-z0-9]{8,40})?$');
+    }
+
+    // 12 Ladepunkte: s1-1 … s5-2 (Carport) und r-1, r-2 (R&D)
     match /slots/{id} {
       allow read: if member();
       allow create, update: if member()
@@ -39,6 +87,7 @@ service cloud.firestore {
         && txt(request.resource.data.note, 120)
         && fresh(request.resource.data.at)
         && (request.resource.data.get('uid', '') == '' || request.resource.data.uid == request.auth.uid);
+      allow delete: if admin();
     }
 
     // Freiwillige WhatsApp-Nummer, nur eigenes Profil änderbar
@@ -50,32 +99,36 @@ service cloud.firestore {
         && request.resource.data.tel is string
         && request.resource.data.tel.matches('^[0-9]{8,15}$')
         && fresh(request.resource.data.at);
-      allow delete: if member() && request.auth.uid == uid;
+      allow delete: if (member() && request.auth.uid == uid) || admin();
     }
 
-    // Warteliste
+    // Warteliste (st: 0 = egal, 1–5 = Säule, 6 = R&D)
     match /queue/{id} {
       allow read: if member();
       allow create: if member()
-        && request.resource.data.keys().hasOnly(['name','at','uid','st']) && request.resource.data.get('st', 0) in [0,1,2,3,4,5,6]
+        && request.resource.data.keys().hasOnly(['name','at','uid','st'])
+        && request.resource.data.get('st', 0) in [0,1,2,3,4,5,6]
         && txt(request.resource.data.name, 40) && request.resource.data.name.size() > 0
         && request.resource.data.uid == request.auth.uid
         && fresh(request.resource.data.at);
       allow delete: if member();
     }
 
-    // Tauschbörse
+    // Tauschbörse (k/a = automatische Meldung als Baustein + Werte)
     match /msgs/{id} {
       allow read: if member();
       allow create: if member()
-        && request.resource.data.keys().hasOnly(['name','text','at','swap','uid','en']) && txt(request.resource.data.get('en', ''), 280)
+        && request.resource.data.keys().hasOnly(['name','text','at','swap','uid','en','k','a'])
+        && txt(request.resource.data.get('en', ''), 280)
+        && request.resource.data.get('k', '') in ['', 'full', 'free', 'fixed', 'def']
+        && request.resource.data.get('a', []) is list && request.resource.data.get('a', []).size() <= 3
         && txt(request.resource.data.name, 40) && request.resource.data.name.size() > 0
         && txt(request.resource.data.text, 280) && request.resource.data.text.size() > 0
         && request.resource.data.swap is bool
         && request.resource.data.uid == request.auth.uid
         && fresh(request.resource.data.at);
-      // eigene Nachrichten oder alles älter als 36 h löschen
-      allow delete: if member() && (resource.data.uid == request.auth.uid || old(resource.data.at));
+      // eigene Nachrichten, alles älter als 36 h, oder Admins
+      allow delete: if member() && (resource.data.uid == request.auth.uid || old(resource.data.at) || admin());
     }
   }
 }

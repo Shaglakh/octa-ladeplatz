@@ -83,6 +83,7 @@ Alle Texte stehen in `i18n.js`. Kolleg:innen können Korrekturen direkt dort mac
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 2.1 | 17.12.2026 | Warteliste: „Entfernen“ nur noch für eigenen Eintrag und Admins (Regel optional für harte Sperre) |
 | 2.0 | 17.12.2026 | 8 Sprachen (neue Datei i18n.js), Admin-Bereich mit 6-stelligem Code, Hinweise bearbeiten, Nutzer sperren, WhatsApp-Gruppe/Teilen; neue Firestore-Regeln komplett |
 | 1.9 | 17.12.2026 | Hinweis Bodenmarkierungen ab ca. März 2027 (Banner + FAQ), keine Regel-Änderung |
 | 1.8 | 17.12.2026 | Hilfe-Knopf und FAQ (Deutsch/Englisch), keine Regel-Änderung |

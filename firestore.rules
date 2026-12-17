@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Version 2.0
+// Version 2.1
 // WICHTIG: Die echten Codes NUR in der Firebase-Konsole eintragen,
 // nicht in diese Datei im öffentlichen GitHub-Repo!
 //   ZUGANGSCODE_HIER  → Zugangscode für alle (z. B. "Typ2-Carport-47")
@@ -111,7 +111,8 @@ service cloud.firestore {
         && txt(request.resource.data.name, 40) && request.resource.data.name.size() > 0
         && request.resource.data.uid == request.auth.uid
         && fresh(request.resource.data.at);
-      allow delete: if member();
+      // nur eigener Eintrag, Admins oder alte Einträge (automatisches Aufräumen)
+      allow delete: if member() && (resource.data.uid == request.auth.uid || admin() || old(resource.data.at));
     }
 
     // Tauschbörse (k/a = automatische Meldung als Baustein + Werte)

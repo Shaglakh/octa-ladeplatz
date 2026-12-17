@@ -186,7 +186,7 @@ footer p{margin:6px 0}
     <p data-t="dp4">Freiwillig kannst du eine WhatsApp-Nummer hinterlegen, damit dich andere direkt anschreiben können. Sie ist für alle mit Zugangscode sichtbar und wird gelöscht, sobald du das Feld leerst und speicherst.</p>
     <p><span data-t="dp_resp">Verantwortlich:</span> <span id="contact"></span></p>
   </details>
-  <p class="small" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="ver">Version 2.0 · 17.12.2026</span><button id="admbtn" type="button" data-t="adminBtn" style="min-height:36px;font-size:13px;background:var(--bg2);color:var(--mute)">Admin</button></p>
+  <p class="small" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="ver">Version 2.1 · 17.12.2026</span><button id="admbtn" type="button" data-t="adminBtn" style="min-height:36px;font-size:13px;background:var(--bg2);color:var(--mute)">Admin</button></p>
 </div></footer>
 
 <style>
@@ -358,7 +358,7 @@ function drawLot(){
 }
 function drawQueue(){
   const q=[...queue].filter(x=>day(x.at)===today()).sort((a,b)=>a.at-b.at);
-  $('#queue').innerHTML=q.length?q.map((x,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(x.name)+(x.st?'<span class="tag">'+esc(P(x.st))+'</span>':'')+'<br><span class="small">'+esc(T('since',hm(x.at)))+(x.st?'':' · '+esc(T('anywhere')))+'</span></span>'+waBtn(x.uid,x.name,T('waQueue',x.name))+modBtns(x.uid,x.name)+'<button type="button" data-q="'+esc(x.id)+'">'+esc(x.uid===uid?T('leave'):T('remove'))+'</button></li>').join(''):'<li class="empty" style="background:none">'+esc(T('qEmpty'))+'</li>';
+  $('#queue').innerHTML=q.length?q.map((x,i)=>'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(x.name)+(x.st?'<span class="tag">'+esc(P(x.st))+'</span>':'')+'<br><span class="small">'+esc(T('since',hm(x.at)))+(x.st?'':' · '+esc(T('anywhere')))+'</span></span>'+waBtn(x.uid,x.name,T('waQueue',x.name))+modBtns(x.uid,x.name)+(x.uid===uid||isAdmin?'<button type="button" data-q="'+esc(x.id)+'">'+esc(x.uid===uid?T('leave'):T('remove'))+'</button>':'')+'</li>').join(''):'<li class="empty" style="background:none">'+esc(T('qEmpty'))+'</li>';
 }
 function drawFeed(){
   const m=[...msgs].filter(x=>Date.now()-x.at<MAXAGE).sort((a,b)=>b.at-a.at);

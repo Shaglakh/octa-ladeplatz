@@ -71,6 +71,11 @@ Mitmachen geht nur mit dem Zugangscode aus der WhatsApp-Gruppe.
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.9 | 17.12.2026 | Hinweis Bodenmarkierungen ab ca. März 2027 (Banner + FAQ), keine Regel-Änderung |
+| 1.8 | 17.12.2026 | Hilfe-Knopf und FAQ (Deutsch/Englisch), keine Regel-Änderung |
+| 1.7 | 17.12.2026 | R&D-Ladestation (R1, R2, fixe Kabel, anderer Parkplatz), startet als defekt; Regeln: Ladepunkt-Liste + Warteliste um R&D erweitert |
+| 1.6 | 17.12.2026 | Deutsch/Englisch mit Flaggen-Umschalter, automatische Meldungen zweisprachig; Regel-Zeile Tauschbörse erweitert |
+| 1.5 | 17.12.2026 | Warteliste mit Wunsch-Säule, automatisch austragen beim Belegen, „Als Nächstes“ bei Freigabe; Regel-Zeile Warteliste erweitert |
 | 1.4 | 16.12.2026 | Status „Defekt“ + Mail an Haustechnik, Regel-Zeile `status in [...]` um 'defekt' erweitert |
 | 1.3 | 16.12.2026 | WhatsApp-Knopf (freiwillige Nummer), neue Firestore-Regeln nötig |
 | 1.2 | 16.12.2026 | Orange „Fertig – abhängen“ nach Ablauf der Ladezeit, grau erst nach 14 h |
